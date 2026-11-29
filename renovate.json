@@ -1,14 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "pre-commit": {
     "enabled": true
   },
   "packageRules": [
     {
-      "description": "One ruff version for CI (uv.lock), local runs and the pre-commit hook; tests/test_ci_ruff_pin.py fails if they diverge.",
-      "matchDepNames": ["ruff", "astral-sh/ruff-pre-commit"],
-      "groupName": "ruff"
+      "description": "One ruff version for CI (uv.lock), local runs and the pre-commit hook; tests/test_ci_ruff_pin.py fails if they diverge. minimumReleaseAge gives the ruff-pre-commit tag time to follow the PyPI release.",
+      "matchDepNames": [
+        "ruff",
+        "astral-sh/ruff-pre-commit"
+      ],
+      "groupName": "ruff",
+      "minimumReleaseAge": "1 day"
     }
   ]
 }
