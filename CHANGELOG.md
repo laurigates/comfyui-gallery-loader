@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.36](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.35...comfyui-gallery-loader-v0.1.36) (2026-11-30)
+
+
+### Miscellaneous
+
+* **deps:** update dependency virtualenv to v21.14.13 [security] ([#152](https://github.com/laurigates/comfyui-gallery-loader/issues/152)) ([56be377](https://github.com/laurigates/comfyui-gallery-loader/commit/56be3771786b337665f1a95a514bfee3a8087277))
+
 ## [0.1.35](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.34...comfyui-gallery-loader-v0.1.35) (2026-11-26)
 
 
