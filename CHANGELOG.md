@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.37](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.36...comfyui-gallery-loader-v0.1.37) (2026-12-05)
+
+
+### Miscellaneous
+
+* **deps:** lock file maintenance ([#154](https://github.com/laurigates/comfyui-gallery-loader/issues/154)) ([a61ee09](https://github.com/laurigates/comfyui-gallery-loader/commit/a61ee09b85b9bb73039c3923dcb87623403dab48))
+
 ## [0.1.36](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.35...comfyui-gallery-loader-v0.1.36) (2026-11-30)
 
 
