@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.38](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.37...comfyui-gallery-loader-v0.1.38) (2026-12-09)
+
+
+### Miscellaneous
+
+* **claude:** reconcile Claude Code config with the repo baseline ([#157](https://github.com/laurigates/comfyui-gallery-loader/issues/157)) ([b43dafe](https://github.com/laurigates/comfyui-gallery-loader/commit/b43dafe498401bbeebd2f1817995c4ae5aa95e04))
+
 ## [0.1.37](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.36...comfyui-gallery-loader-v0.1.37) (2026-12-05)
 
 
