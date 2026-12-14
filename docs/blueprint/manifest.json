@@ -1,9 +1,9 @@
 {
-  "format_version": "3.3.0",
+  "format_version": "3.5.0",
   "created_at": "2026-05-28T00:00:00.000Z",
-  "updated_at": "2026-05-28T00:00:00.000Z",
+  "updated_at": "2026-12-14T05:55:08Z",
   "created_by": {
-    "blueprint_plugin": "3.3.0"
+    "blueprint_plugin": "3.52.7"
   },
   "project": {
     "name": "comfyui-gallery-loader",
@@ -17,7 +17,6 @@
     "has_adrs": true,
     "has_prps": false,
     "has_work_orders": false,
-    "has_ai_docs": false,
     "has_modular_rules": true,
     "has_feature_tracker": true,
     "has_document_detection": true,
@@ -39,7 +38,9 @@
         "title": "Project Language Choice — Python Backend + Vanilla JavaScript Frontend",
         "status": "Accepted",
         "domain": "build-tooling",
-        "relates_to": ["PRD-001"],
+        "relates_to": [
+          "PRD-001"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0002": {
@@ -47,7 +48,10 @@
         "title": "Frontend-Heavy + Python-Thin Architecture",
         "status": "Accepted",
         "domain": "frontend-framework",
-        "relates_to": ["PRD-001", "ADR-0001"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0001"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0003": {
@@ -55,7 +59,10 @@
         "title": "Multi-File JavaScript Organization (modal-shell extraction)",
         "status": "Accepted",
         "domain": "build-tooling",
-        "relates_to": ["PRD-001", "ADR-0002"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0002"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0004": {
@@ -63,7 +70,10 @@
         "title": "Static HTTP Endpoint Surface + Extension Whitelist as Security Perimeter",
         "status": "Accepted",
         "domain": "api-design",
-        "relates_to": ["PRD-001", "ADR-0002"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0002"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0005": {
@@ -71,7 +81,10 @@
         "title": "Package Management and Distribution via pyproject.toml and Comfy Registry",
         "status": "Accepted",
         "domain": "deployment",
-        "relates_to": ["PRD-001", "ADR-0001"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0001"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0006": {
@@ -79,7 +92,10 @@
         "title": "CI/CD via GitHub Actions (inline, not reusable workflows)",
         "status": "Accepted",
         "domain": "deployment",
-        "relates_to": ["PRD-001", "ADR-0005"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0005"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0007": {
@@ -87,7 +103,11 @@
         "title": "Testing Strategy — pytest for backend + Vitest for pure frontend helpers",
         "status": "Accepted",
         "domain": "testing",
-        "relates_to": ["PRD-001", "ADR-0001", "ADR-0003"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0001",
+          "ADR-0003"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0008": {
@@ -95,7 +115,10 @@
         "title": "Value-Format Contract per Source (bare relative / annotated / absolute)",
         "status": "Accepted",
         "domain": "api-design",
-        "relates_to": ["PRD-001", "ADR-0004"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0004"
+        ],
         "created": "2026-05-28"
       },
       "ADR-0009": {
@@ -103,7 +126,10 @@
         "title": "Frontend Hook Strategy A + B (onPointerDown + explicit Browse button)",
         "status": "Accepted",
         "domain": "frontend-framework",
-        "relates_to": ["PRD-001", "ADR-0002"],
+        "relates_to": [
+          "PRD-001",
+          "ADR-0002"
+        ],
         "created": "2026-05-28"
       },
       "TRP-001": {
@@ -111,8 +137,108 @@
         "title": "Initial Scaffold — Coverage Gaps from First Feature Commit",
         "status": "Active",
         "created": "2026-05-28",
-        "relates_to": ["PRD-001", "ADR-0007"]
+        "relates_to": [
+          "PRD-001",
+          "ADR-0007"
+        ],
+        "github_issues": []
       }
+    },
+    "github_issues": {}
+  },
+  "task_registry": {
+    "derive-plans": {
+      "enabled": true,
+      "auto_run": false,
+      "schedule": "weekly",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
+    },
+    "derive-rules": {
+      "enabled": true,
+      "auto_run": false,
+      "schedule": "weekly",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
+    },
+    "generate-rules": {
+      "enabled": true,
+      "auto_run": false,
+      "schedule": "on-change",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
+    },
+    "adr-validate": {
+      "enabled": true,
+      "auto_run": false,
+      "schedule": "weekly",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
+    },
+    "feature-tracker-sync": {
+      "enabled": true,
+      "auto_run": false,
+      "schedule": "daily",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
+    },
+    "sync-ids": {
+      "enabled": true,
+      "auto_run": false,
+      "schedule": "on-change",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
+    },
+    "claude-md": {
+      "enabled": true,
+      "auto_run": false,
+      "schedule": "on-change",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
+    },
+    "curate-docs": {
+      "enabled": false,
+      "auto_run": false,
+      "schedule": "on-demand",
+      "last_completed_at": null,
+      "last_result": null,
+      "stats": {},
+      "context": {}
     }
-  }
+  },
+  "automation": {
+    "autonomy_level": 0,
+    "interaction_mode": "normal",
+    "work_orders": {
+      "auto_draft": false,
+      "auto_execute": false
+    }
+  },
+  "upgrade_history": [
+    {
+      "from": "3.3.0",
+      "to": "3.5.0",
+      "date": "2026-12-14T05:55:08Z",
+      "changes": [
+        "Added task_registry (auto-selected in non-interactive mode: prompt before running)",
+        "Added automation block (autonomy_level 0)",
+        "id_registry maintained by one engine (blueprint-autorun.sh --registry-reconcile)",
+        "Removed retired structure.has_ai_docs key"
+      ]
+    }
+  ]
 }
