@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.39](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.38...comfyui-gallery-loader-v0.1.39) (2026-12-16)
+
+
+### Miscellaneous
+
+* **blueprint:** upgrade manifest to format_version 3.5.0 ([#160](https://github.com/laurigates/comfyui-gallery-loader/issues/160)) ([22f6363](https://github.com/laurigates/comfyui-gallery-loader/commit/22f6363a1b292bda5ee98b81f576a6a68b6620f5))
+
 ## [0.1.38](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.37...comfyui-gallery-loader-v0.1.38) (2026-12-09)
 
 
