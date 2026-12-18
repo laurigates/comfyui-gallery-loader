@@ -35,7 +35,7 @@ wheels = [
 
 [[package]]
 name = "comfyui-gallery-loader"
-version = "0.1.39"
+version = "0.1.40"
 source = { virtual = "." }
 dependencies = [
     { name = "comfyui-frontend-package" },
