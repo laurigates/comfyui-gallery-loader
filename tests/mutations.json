@@ -601,6 +601,30 @@
       "after": "// way. `.mp4` is in it, since VHS_LoadAudioUpload pulls the audio track out of\n// a video container \u2014 so this is NOT our AUDIO_EXTS and must not be replaced by"
     },
     {
+      "label": "DURATION \u2014 no probe limit (a flat listing opens a media player per card)",
+      "file": "src/audio-duration.ts",
+      "before": "running.size < MAX_PROBES",
+      "after": "running.size < Infinity"
+    },
+    {
+      "label": "DURATION \u2014 an answered probe is never released (players pile up to the engine's cap)",
+      "file": "src/audio-duration.ts",
+      "before": "      el.removeAttribute(\"src\");\n      el.load();\n      running.delete(release);",
+      "after": "      running.delete(release);"
+    },
+    {
+      "label": "DURATION \u2014 dispose leaves the running probes going",
+      "file": "src/audio-duration.ts",
+      "before": "    for (const release of [...running]) release();",
+      "after": ""
+    },
+    {
+      "label": "DURATION \u2014 known lengths are probed again on every render",
+      "file": "src/audio-duration.ts",
+      "before": "      known.set(key, seconds);\n",
+      "after": ""
+    },
+    {
       "label": "AUDIO \u2014 the write RESOLVER's gate refuses audio, so an audio file in a sandboxed root cannot be rated or tagged",
       "file": "gallery_loader.py",
       "before": "    if os.path.splitext(name)[1].lower() not in MEDIA_EXTS:\n        return None, \"unsupported file type\"\n    base, err = _resolve_listing_base(type_name, subfolder, \"\")",

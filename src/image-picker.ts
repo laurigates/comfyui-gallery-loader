@@ -82,6 +82,7 @@ import {
   warnRating,
 } from "@laurigates/comfy-modal-kit";
 import { app } from "/scripts/app.js";
+import { installDurationLabels } from "./audio-duration.js";
 import { hasSensitiveTag, markSensitiveHTML, postTag, TAG_URL } from "./safe-tag.js";
 import { installScanWarm } from "./scan-warm.js";
 
@@ -1187,6 +1188,9 @@ export async function openImagePicker(
       scroller.dispose();
       disposeBackGuard?.();
       disposeBackGuard = null;
+      // Running duration probes hold a fetch each.
+      disposeDurations?.();
+      disposeDurations = null;
       // Nothing scheduled may outlive the modal: the change listener closes
       // over gridEl and repaints, so a surviving subscription would repaint a
       // detached grid on every settings change for the rest of the session —
@@ -2687,6 +2691,13 @@ export async function openImagePicker(
         mode !== "directory" && t.kind === "audio" && t.src
           ? `<button type="button" class="ip-play" data-src="${escHTML(t.src)}" aria-pressed="false" title="Preview">▶</button>`
           : "";
+      // The take's length, on the row an image uses for its dimensions. Filled
+      // in by installDurationLabels once the card is near the viewport; the
+      // no-break space holds the row's height so nothing shifts when it lands.
+      const duration =
+        t.kind === "audio" && t.src && !missing
+          ? `<div class="ip-meta ip-duration" data-duration-src="${escHTML(t.src)}" data-key="${escHTML(`${t.src}|${f.mtime}`)}">&nbsp;</div>`
+          : "";
       // 🙈 writes the user's first Safe View keyword into the file's
       // dc:subject. Offered only when there IS such a keyword (see
       // sensitiveKeyword), never on a missing pin — the write would address a
@@ -2722,7 +2733,7 @@ export async function openImagePicker(
                 ${subLabel}
                 <div class="ip-thumb">${thumbInner}${infoBtn}${playBtn}${pinBtn}${markBtn}</div>
                 <div class="ip-name" title="${escHTML(titleText)}">${escHTML(f.name)}</div>
-                ${dims ? `<div class="ip-meta">${dims}</div>` : ""}
+                ${dims ? `<div class="ip-meta">${dims}</div>` : duration}
                 ${stars}
             `;
       // Repaint the name with the matched characters wrapped. Done after the
@@ -2831,10 +2842,13 @@ export async function openImagePicker(
   // "lazy" load fires for the whole listing at once. The kit takes the root as
   // a required parameter for exactly this reason.
   let disposeLazyThumbs: (() => void) | null = null;
+  let disposeDurations: (() => void) | null = null;
 
   function installLazyThumbs(rootEl: HTMLElement): void {
     disposeLazyThumbs?.();
     disposeLazyThumbs = installLazyMedia(rootEl, { root: modal.bodyEl, rootMargin: "300px" });
+    disposeDurations?.();
+    disposeDurations = installDurationLabels(rootEl, { root: modal.bodyEl });
   }
 
   // Takes the file object so flat view commits the file's OWN folder. The
