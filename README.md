@@ -114,8 +114,8 @@ Audio cards carry a 🎵 glyph and a **▶** button in the thumbnail's
 corner. Tapping ▶ previews the file without selecting it or closing the
 picker; tapping it again (■) stops. One take plays at a time — starting
 another stops the first — and closing the picker stops playback. Tapping
-anywhere else on the card selects it as usual. There is no duration label
-yet.
+anywhere else on the card selects it as usual. The take's length shows under
+its name; a file your browser cannot decode shows none.
 
 `VHS_LoadImages` opens **inside** its currently selected folder: file
 cards are inert, clicking a folder descends, and the footer
