@@ -215,7 +215,8 @@ jobs:
             { echo "_Detected by the registry-health workflow on $(date -u +%FT%TZ)._"; echo "$marker"; } >> "$body"
             unchanged=""
             if [ -z "$existing" ]; then
-              gh issue create --title "$title" --label "$ISSUE_LABEL" --body-file "$body"
+              # `chore` is the type label the weekly issue-label audit requires.
+              gh issue create --title "$title" --label "$ISSUE_LABEL" --label chore --body-file "$body"
             else
               # Newest marker this workflow wrote, from the issue body or any
               # comment; comments without a marker (people, older runs) are skipped.
