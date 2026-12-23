@@ -248,7 +248,9 @@ case (the inline node grid puts the count in its status line). Two things fill
 the cache:
 
 - the first listing that finds unscanned files starts a one-off background
-  sweep of input/output/temp, which covers everything already on disk;
+  sweep of input/output/temp, which covers everything already on disk. In a
+  folder the sweep does not walk (a VHS path outside those three, or behind a
+  symlink) the files in that listing are scanned instead;
 - every finished render is scanned the moment it lands, while a ComfyUI tab is
   open, so the newest card is not the one stuck blurred.
 
@@ -271,11 +273,10 @@ Worth reading before relying on it — these are known gaps, not bugs:
   pin error names the file it was about, unblurred.
 - **The metadata panel (`ⓘ`) shows the full prompt**, whether or not the card
   is blurred.
-- **The prompt tier does not reach a symlinked subfolder.** The background
-  sweep does not follow links, and the render-time scan uses the same
-  sandboxed resolver as the metadata writes, so files under
-  `output/renders -> /mnt/nas/renders` stay "not scanned" — and blurred —
-  while the tier is on.
+- **A symlinked subfolder is scanned only when you open it.** The background
+  sweep does not follow links, so files under
+  `output/renders -> /mnt/nas/renders` start out "not scanned", and blurred,
+  the first time that folder is listed.
 - **The pinned view carries no prompt verdicts.** Pinned cards are matched on
   name, path and keywords only.
 - **A node's own canvas preview is untouched.** A fresh render appears
