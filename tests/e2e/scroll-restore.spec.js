@@ -547,6 +547,26 @@ test("REGRESSION N — only the restored band's thumbnails are fetched", async (
   await waitForFileCards(page, ROOT_FILES);
   await enterFolder(page, BULK, BULK_FILES);
   const parked = await parkNearBottom(page);
+  // Let the parked band finish loading, so the re-entry below always meets
+  // already-loaded thumbnails rather than sometimes.
+  await expect
+    .poll(() =>
+      page.evaluate((sel) => {
+        const body = document.querySelector(".cmp-body").getBoundingClientRect();
+        const inView = [...document.querySelectorAll(sel)].filter((c) => {
+          const r = c.getBoundingClientRect();
+          return r.bottom > body.top && r.top < body.bottom;
+        });
+        return (
+          inView.length > 0 &&
+          inView.every((c) => {
+            const img = c.querySelector("img");
+            return img?.src && img.complete && img.naturalWidth > 0;
+          })
+        );
+      }, FILE_CARD),
+    )
+    .toBe(true);
   await goUp(page, ROOT_FILES);
 
   // Settle first: the ROOT's own thumbnails are still arriving after goUp, and
@@ -558,10 +578,26 @@ test("REGRESSION N — only the restored band's thumbnails are fetched", async (
   const cut = thumbs.cut();
   await enterFolder(page, BULK, BULK_FILES);
   await settleOffset(page);
-  const fetched = thumbs.since(cut).filter((r) => r.idx !== null && r.subfolder === BULK);
-  const idxs = fetched.map((r) => r.idx).sort((a, b) => a - b);
+  const requested = thumbs.since(cut).filter((r) => r.idx !== null && r.subfolder === BULK);
+  // Measured off the DOM, not the network: the kit strips `data-src` as it
+  // promotes a thumb to `src`. This band was already loaded before `goUp`, and
+  // Chromium reuses a same-document image it has seen, `no-store`
+  // notwithstanding, so the re-entry can load the right cards with zero
+  // requests (#147).
+  const idxs = await page.evaluate(
+    (sel) =>
+      [...document.querySelectorAll(sel)]
+        .filter((c) => {
+          const m = c.querySelector("img, video");
+          return m && !m.hasAttribute("data-src");
+        })
+        .map((c) => Number(c.dataset.idx))
+        .sort((a, b) => a - b),
+    FILE_CARD,
+  );
   report("bands — restored to", parked.immediate);
-  report("bands — fetched", { count: idxs.length, first: idxs[0], last: idxs[idxs.length - 1] });
+  report("bands — requested over the network", requested.length);
+  report("bands — loaded", { count: idxs.length, first: idxs[0], last: idxs[idxs.length - 1] });
 
   expect(idxs.length).toBeGreaterThan(0);
   // A small band around the restored offset, not the whole 400-file listing.
