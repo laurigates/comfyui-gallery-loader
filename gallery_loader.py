@@ -718,6 +718,12 @@ SWEEP_MIN_INTERVAL = 60.0
 _sweep_task: asyncio.Task[int] | None = None
 _sweep_started_at = 0.0
 
+# The scan of listed files the sweep cannot reach (see _start_listed_scan), and
+# the cache keys it was last handed.
+_listed_task: asyncio.Task[int] | None = None
+_listed_keys: frozenset[str] = frozenset()
+_listed_started_at = 0.0
+
 
 def _safeview_db() -> str:
     # Resolved lazily (not at import) so a test stub of folder_paths doesn't
@@ -780,6 +786,76 @@ def _maybe_start_sweep() -> None:
     )
 
 
+def _sweep_reaches(base: str) -> bool:
+    """True when the background sweep walks ``base``.
+
+    The sweep covers the sandboxed roots and follows no symlinks, so it misses
+    two kinds of folder a listing can show: a path-mode folder elsewhere in
+    ``_read_roots()``, and anything behind a link such as
+    ``output/renders -> /mnt/nas/renders``. Files there would stay
+    ``"unscanned"`` for good.
+    """
+    target = os.path.abspath(base)
+    for type_name in SANDBOXED_TYPES:
+        root = folder_paths.get_directory_by_type(type_name)
+        if not isinstance(root, str) or not root:
+            continue
+        root = os.path.abspath(root)
+        try:
+            if os.path.commonpath([target, root]) != root:
+                continue
+        except ValueError:
+            continue
+        rel = os.path.relpath(target, root)
+        # A symlinked ROOT is fine (the sweep starts from it); a link below the
+        # root is not, and resolves somewhere other than root + rel.
+        if os.path.realpath(target) == os.path.normpath(os.path.join(os.path.realpath(root), rel)):
+            return True
+    return False
+
+
+async def _scan_listed(db: str, paths: list[str]) -> int:
+    loop = asyncio.get_running_loop()
+    scanned = 0
+    for start in range(0, len(paths), safeview_store.SWEEP_BATCH):
+        batch = paths[start : start + safeview_store.SWEEP_BATCH]
+        scanned += await loop.run_in_executor(None, safeview_store.scan_paths, db, batch)
+        await asyncio.sleep(0)
+    return scanned
+
+
+def _start_listed_scan(entries: Sequence[_FoundEntry]) -> None:
+    """Scan exactly the files a listing just reported as unscanned.
+
+    For folders outside the sweep (``_sweep_reaches``). It walks nothing: the
+    input is one listing, already inside the read perimeter and already capped,
+    and each file is one ``/metadata`` could read. Only the shared text cache is
+    written.
+
+    One scan at a time. The frontend's poll re-lists while anything is
+    unscanned, so a folder opened during another folder's scan gets its turn.
+    When a finished scan left the same files unscanned (an unwritable cache),
+    it is not repeated within ``SWEEP_MIN_INTERVAL``: that poll would otherwise
+    re-parse the folder every few seconds.
+    """
+    global _listed_task, _listed_keys, _listed_started_at
+    if _listed_task is not None and not _listed_task.done():
+        return
+    keys = frozenset(safeview_store.cache_key(e[4], e[5]) for e in entries)
+    now = time.monotonic()
+    if keys <= _listed_keys and now - _listed_started_at < SWEEP_MIN_INTERVAL:
+        return
+    try:
+        loop = asyncio.get_running_loop()
+        db = _safeview_db()
+    except Exception as exc:
+        log.warning("safe-view listed scan could not start: %s", exc)
+        return
+    _listed_keys = keys
+    _listed_started_at = now
+    _listed_task = loop.create_task(_scan_listed(db, [e[4] for e in entries]))
+
+
 def _probe_newest(
     found: list[_FoundEntry],
     image_subset: set[str],
@@ -790,7 +866,7 @@ def _probe_newest(
     safe_keywords: Sequence[str] = (),
     safe_base: str = "",
     prompt_keywords: Sequence[str] = (),
-) -> tuple[list[dict[str, Any]], bool, int]:
+) -> tuple[list[dict[str, Any]], bool, list[_FoundEntry]]:
     """Sort newest-first, slice to ``cap``, then probe only the survivors.
 
     The ordering matters. Probing during enumeration and stopping at the cap
@@ -828,8 +904,8 @@ def _probe_newest(
 
     ``prompt_keywords`` turns on the opt-in prompt tier, tagging each
     participating file with a ``prompt_match`` verdict. The third return value
-    is how many files were ``"unscanned"`` — the number the toolbar's
-    "scanning N" pill reports. The tier is evaluated at TWO different points
+    is the entries that were ``"unscanned"`` — their count is the number the
+    toolbar's "scanning N" pill reports. The tier is evaluated at TWO different points
     depending on hiding, because the two answers need different sets:
 
       * with hiding on, the verdict decides MEMBERSHIP, so it is computed for
@@ -847,16 +923,16 @@ def _probe_newest(
             if not _is_sensitive(entry[2], _safe_join(safe_base, entry[1]), safe_keywords)
         ]
     found.sort(key=lambda f: (-f[0], f[1], f[2]))
-    unscanned = 0
+    unscanned: list[_FoundEntry] = []
     verdicts: dict[str, bool | str] = {}
     if prompt_keywords:
         if safe_keywords:
             verdicts = _prompt_verdicts(found, prompt_keywords)
-            unscanned = sum(1 for v in verdicts.values() if v == _PROMPT_UNSCANNED)
+            unscanned = [e for e in found if verdicts.get(e[4]) == _PROMPT_UNSCANNED]
             found = [entry for entry in found if verdicts.get(entry[4]) in (None, False)]
         else:
             verdicts = _prompt_verdicts(found[:cap], prompt_keywords)
-            unscanned = sum(1 for v in verdicts.values() if v == _PROMPT_UNSCANNED)
+            unscanned = [e for e in found[:cap] if verdicts.get(e[4]) == _PROMPT_UNSCANNED]
     budget = cap * PROBE_BUDGET_FACTOR if safe_keywords else cap
     files: list[dict[str, Any]] = []
     probed = 0
@@ -890,7 +966,7 @@ def _walk_files(
     safe_keywords: Sequence[str] = (),
     safe_base: str = "",
     prompt_keywords: Sequence[str] = (),
-) -> tuple[list[dict[str, Any]], bool, int]:
+) -> tuple[list[dict[str, Any]], bool, list[_FoundEntry]]:
     """Recursively collect files under ``base``, newest first, capped.
 
     Two phases: a cheap stat-only enumeration of the whole subtree, then the
@@ -1090,9 +1166,13 @@ async def gallery_list(request: web.Request) -> web.Response:
     # sweep — the tier's only backlog warmer. Started HERE rather than at import
     # so a user who never enables it never pays for a walk of their output tree,
     # and skipped once everything in view is cached so a warm library does not
-    # re-walk on every request.
+    # re-walk on every request. A folder the sweep does not walk gets a scan of
+    # just the files listed, or it would stay "unscanned" forever (#131).
     if unscanned:
-        _maybe_start_sweep()
+        if _sweep_reaches(base):
+            _maybe_start_sweep()
+        else:
+            _start_listed_scan(unscanned)
 
     body: dict[str, Any] = {
         "ok": True,
@@ -1107,7 +1187,7 @@ async def gallery_list(request: web.Request) -> web.Response:
     # Present only when the tier is on, so the default response stays
     # byte-identical to what it was before this tier existed.
     if prompt_keywords:
-        body["safe_unscanned"] = unscanned
+        body["safe_unscanned"] = len(unscanned)
     return web.json_response(body)
 
 
