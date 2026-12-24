@@ -2163,6 +2163,88 @@ ${stamp}`;
 // src/image-picker.ts
 import { app as app3 } from "/scripts/app.js";
 
+// src/audio-duration.ts
+var MAX_PROBES = 4;
+var known = new Map;
+function formatDuration(seconds) {
+  if (seconds === null || !Number.isFinite(seconds) || seconds < 0)
+    return "";
+  const total = seconds > 0 ? Math.max(1, Math.round(seconds)) : 0;
+  const s = String(total % 60).padStart(2, "0");
+  const minutes = Math.floor(total / 60);
+  if (minutes < 60)
+    return `${minutes}:${s}`;
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${s}`;
+}
+function installDurationLabels(container, opts) {
+  const waiting = [];
+  const running = new Set;
+  let disposed = false;
+  const paint = (label, seconds) => {
+    const text = formatDuration(seconds);
+    if (text)
+      label.textContent = text;
+  };
+  const pump = () => {
+    while (!disposed && running.size < MAX_PROBES) {
+      const label = waiting.shift();
+      if (!label)
+        return;
+      probe(label);
+    }
+  };
+  const probe = (label) => {
+    const { durationSrc: src = "", key = "" } = label.dataset;
+    const el = document.createElement("audio");
+    const release = () => {
+      el.onloadedmetadata = null;
+      el.onerror = null;
+      el.removeAttribute("src");
+      el.load();
+      running.delete(release);
+    };
+    const settle = (seconds) => {
+      release();
+      known.set(key, seconds);
+      paint(label, seconds);
+      pump();
+    };
+    el.onloadedmetadata = () => settle(el.duration);
+    el.onerror = () => settle(null);
+    running.add(release);
+    el.preload = "metadata";
+    el.src = src;
+  };
+  const pending = [];
+  for (const label of container.querySelectorAll("[data-duration-src]")) {
+    const seconds = known.get(label.dataset.key ?? "");
+    if (seconds === undefined)
+      pending.push(label);
+    else
+      paint(label, seconds);
+  }
+  if (!pending.length || typeof IntersectionObserver === "undefined")
+    return () => {};
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting)
+        continue;
+      io.unobserve(e.target);
+      waiting.push(e.target);
+    }
+    pump();
+  }, { root: opts.root, rootMargin: opts.rootMargin ?? "300px" });
+  for (const label of pending)
+    io.observe(label);
+  return () => {
+    disposed = true;
+    io.disconnect();
+    waiting.length = 0;
+    for (const release of [...running])
+      release();
+  };
+}
+
 // src/scan-warm.ts
 import { app as app2 } from "/scripts/app.js";
 var EXT_NAME2 = "comfyui-gallery-loader";
@@ -2775,6 +2857,8 @@ async function openImagePicker(widget, node, opts) {
       scroller.dispose();
       disposeBackGuard?.();
       disposeBackGuard = null;
+      disposeDurations?.();
+      disposeDurations = null;
       disposeSafeViewSub?.();
       disposeSafeViewSub = null;
       scanPollClosed = true;
@@ -3773,6 +3857,7 @@ ${when}`;
       const pinBtn = mode !== "directory" && SANDBOXED_TYPES.includes(fileType(f)) ? `<button type="button" class="ip-pin-file${pinned ? " is-pinned" : ""}" aria-pressed="${pinned}" title="${pinned ? "Unpin this file" : "Pin this file"}">\uD83D\uDCCC</button>` : "";
       const infoBtn = mode !== "directory" && !missing && IMG_EXTS.has((f.ext || "").toLowerCase()) ? `<button type="button" class="ip-info" title="Generation metadata">ⓘ</button>` : "";
       const playBtn = mode !== "directory" && t.kind === "audio" && t.src ? `<button type="button" class="ip-play" data-src="${escapeHTML(t.src)}" aria-pressed="false" title="Preview">▶</button>` : "";
+      const duration = t.kind === "audio" && t.src && !missing ? `<div class="ip-meta ip-duration" data-duration-src="${escapeHTML(t.src)}" data-key="${escapeHTML(`${t.src}|${f.mtime}`)}">&nbsp;</div>` : "";
       const markBtn = mode !== "directory" && !missing && writable && safeKeyword ? markSensitiveHTML("ip", safeKeyword, hasSensitiveTag(f, safeKeyword)) : "";
       const subLabel = pinnedView ? (() => {
         const ft = fileType(f);
@@ -3784,7 +3869,7 @@ ${when}`;
                 ${subLabel}
                 <div class="ip-thumb">${thumbInner}${infoBtn}${playBtn}${pinBtn}${markBtn}</div>
                 <div class="ip-name" title="${escapeHTML(titleText)}">${escapeHTML(f.name)}</div>
-                ${dims ? `<div class="ip-meta">${dims}</div>` : ""}
+                ${dims ? `<div class="ip-meta">${dims}</div>` : duration}
                 ${stars}
             `;
       const hits = nameMatches.get(f);
@@ -3840,9 +3925,12 @@ ${when}`;
     return `…${p.slice(-46)}`;
   }
   let disposeLazyThumbs = null;
+  let disposeDurations = null;
   function installLazyThumbs(rootEl) {
     disposeLazyThumbs?.();
     disposeLazyThumbs = installLazyMedia(rootEl, { root: modal.bodyEl, rootMargin: "300px" });
+    disposeDurations?.();
+    disposeDurations = installDurationLabels(rootEl, { root: modal.bodyEl });
   }
   function commitFile(f) {
     let value;
