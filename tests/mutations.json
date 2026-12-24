@@ -577,10 +577,16 @@
       "after": "]);"
     },
     {
-      "label": "AUDIO \u2014 the frontend AUDIO_EXTS drifts wider than the backend's, so a .txt renders as audio",
-      "file": "src/image-picker.ts",
-      "before": "const AUDIO_EXTS = new Set([\".mp3\", \".wav\", \".ogg\", \".oga\", \".opus\", \".flac\", \".m4a\", \".aac\"]);",
-      "after": "const AUDIO_EXTS = new Set([\".mp3\", \".wav\", \".ogg\", \".oga\", \".opus\", \".flac\", \".m4a\", \".aac\", \".txt\"]);"
+      "label": "AUDIO \u2014 the backend AUDIO_EXTS drifts narrower than the kit's, so .oga takes silently list nothing",
+      "file": "gallery_loader.py",
+      "before": "AUDIO_EXTS = {\".mp3\", \".wav\", \".ogg\", \".oga\", \".opus\", \".flac\", \".m4a\", \".aac\"}",
+      "after": "AUDIO_EXTS = {\".mp3\", \".wav\", \".ogg\", \".opus\", \".flac\", \".m4a\", \".aac\"}"
+    },
+    {
+      "label": "VIDEO \u2014 the backend VIDEO_EXTS drifts narrower than the kit's, so .mpeg clips silently list nothing",
+      "file": "gallery_loader.py",
+      "before": "VIDEO_EXTS = {\".mp4\", \".webm\", \".mov\", \".mkv\", \".avi\", \".m4v\", \".mpg\", \".mpeg\"}",
+      "after": "VIDEO_EXTS = {\".mp4\", \".webm\", \".mov\", \".mkv\", \".avi\", \".m4v\", \".mpg\"}"
     },
     {
       "label": "AUDIO \u2014 thumbForFile loses the audio branch, so audio falls back to the generic \ud83d\udcc4 card",

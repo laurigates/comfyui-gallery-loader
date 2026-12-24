@@ -143,6 +143,16 @@ var VIDEO_EXTS = new Set([
   ".mpg",
   ".mpeg"
 ]);
+var AUDIO_EXTS = new Set([
+  ".mp3",
+  ".wav",
+  ".ogg",
+  ".oga",
+  ".opus",
+  ".flac",
+  ".m4a",
+  ".aac"
+]);
 var SANDBOXED_TYPES = ["input", "output", "temp"];
 function joinAbs(dir, name) {
   const d = (dir || "/").replace(/\/+$/, "");
@@ -262,8 +272,8 @@ function unregisterModalChrome(el) {
 function isModalChrome(node) {
   if (!node)
     return false;
-  for (const el2 of getKit().modalChrome) {
-    if (el2.contains?.(node))
+  for (const el of getKit().modalChrome) {
+    if (el.contains?.(node))
       return true;
   }
   const el = node.nodeType === 1 ? node : node.parentElement;
@@ -844,6 +854,7 @@ function openModalShell(opts = {}) {
   return controller;
 }
 var DEFAULT_SELECTOR = "img[data-src], video[data-src]";
+var MEDIA_TAGS = new Set(["VIDEO", "AUDIO"]);
 function installLazyMedia(container, opts) {
   const noop = () => {};
   if (typeof IntersectionObserver === "undefined")
@@ -858,7 +869,7 @@ function installLazyMedia(container, opts) {
       const el = e.target;
       const src = el.dataset.src;
       if (src) {
-        if (el.tagName === "VIDEO")
+        if (MEDIA_TAGS.has(el.tagName))
           el.preload = "metadata";
         el.src = src;
         el.removeAttribute("data-src");
@@ -2327,7 +2338,6 @@ function debug(...args) {
   if (DEBUG)
     console.debug(`[${EXT_NAME3}]`, ...args);
 }
-var AUDIO_EXTS = new Set([".mp3", ".wav", ".ogg", ".oga", ".opus", ".flac", ".m4a", ".aac"]);
 var SORT_STORAGE_KEY2 = "comfyui-gallery-loader:sort";
 var scrollMemory = createScrollMemory();
 var viewStore = createViewStore("comfyui-gallery-loader");

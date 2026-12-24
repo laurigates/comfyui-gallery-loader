@@ -29,6 +29,7 @@
 // unchanged — workflows that use it keep working.
 
 import {
+  AUDIO_EXTS,
   appendButtonWidget,
   applyStars,
   type ButtonWidgetHost,
@@ -118,17 +119,16 @@ function debug(...args: unknown[]): void {
   if (DEBUG) console.debug(`[${EXT_NAME}]`, ...args);
 }
 
-// IMG_EXTS / VIDEO_EXTS / SANDBOXED_TYPES come from the kit (0.14.0). They were
-// hand-written here and byte-identically in comfyui-image-browser; both grids
-// render the same files off the same disk, so a widened set in one pack and not
-// the other shows a file as loadable in one grid and absent from the other.
+// IMG_EXTS / VIDEO_EXTS / SANDBOXED_TYPES (kit 0.14.0) and AUDIO_EXTS (0.15.0)
+// come from the kit. The image and video sets were hand-written here and
+// byte-identically in comfyui-image-browser; both grids render the same files
+// off the same disk, so a widened set in one pack and not the other shows a file
+// as loadable in one grid and absent from the other.
 //
-// AUDIO_EXTS has no kit equivalent yet, so it lives here and MUST stay in step
-// with `AUDIO_EXTS` in gallery_loader.py — the backend clamps /list to
-// MEDIA_EXTS, so an extension this set asks for and that one lacks lists
-// nothing, with no error to read. See issue #88's follow-up for promoting it
-// into the kit alongside IMG_EXTS / VIDEO_EXTS.
-const AUDIO_EXTS = new Set([".mp3", ".wav", ".ogg", ".oga", ".opus", ".flac", ".m4a", ".aac"]);
+// gallery_loader.py still declares its own copy of all three, because Python
+// cannot import the kit. The backend clamps /list to MEDIA_EXTS, so an extension
+// asked for here and absent there lists nothing, with no error to read;
+// tests/js/media-exts.test.js holds the two sides equal.
 
 // Persisted sort preference. One shared key across every picker flavour so a
 // user's "Name A→Z" choice sticks regardless of which node opened the modal.
