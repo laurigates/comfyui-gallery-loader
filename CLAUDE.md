@@ -372,22 +372,21 @@ moving the clamp into it would re-expand an empty intersection and break
 directory mode's `.__none__` sentinel into listing every image. There is a test
 named for that trap; the "cleaner" refactor is the wrong one.
 
-### AUDIO_EXTS lives in two places and there is no gate on the pair
+### The media sets live in two places, and a test holds them equal
 
-`gallery_loader.py` and `src/image-picker.ts` each declare their own
-`AUDIO_EXTS`. The kit exports `IMG_EXTS` / `VIDEO_EXTS` but has no audio
-equivalent yet, and adding one is a `comfy-modal-kit` change — which forces a
-13-pack fleet rollout for a set only this pack reads today. So the duplication
-is deliberate and **unguarded**: the backend clamps `/list` to `MEDIA_EXTS`, so
-an extension the frontend asks for and the backend lacks lists nothing, with no
-error anywhere. The mutation table carries a drift entry in each direction.
-Promoting it into the kit is tracked as a follow-up to issue #88.
+The frontend takes `IMG_EXTS`, `VIDEO_EXTS` and `AUDIO_EXTS` from the kit
+(`AUDIO_EXTS` since 0.15.0). `gallery_loader.py` declares its own copy of all
+three, because Python cannot import the kit. The backend clamps `/list` to
+`MEDIA_EXTS`, so an extension the frontend asks for and the backend lacks lists
+nothing, with no error anywhere. `tests/js/media-exts.test.js` reads the Python
+literals out of the source and compares them with the kit's, so a kit bump that
+changes a set fails there until the backend follows.
 
 Three sets, three different jobs — do not collapse them:
 
 | Set | Source of truth | Fed to |
 |---|---|---|
-| `AUDIO_EXTS` (ours) | mimetype-audio extensions core `LoadAudio`'s combo picks up | core `LoadAudio`'s picker, and the card kind |
+| `AUDIO_EXTS` (kit) | mimetype-audio extensions core `LoadAudio`'s combo picks up | core `LoadAudio`'s picker, and the card kind |
 | `VHS_AUDIO_EXTS` | VHS `audio_extensions` — **carries `.mp4`** | `VHS_LoadAudioUpload` only |
 | `vhs_path_extensions` | read off the widget at runtime | `VHS_LoadAudio` (path) |
 

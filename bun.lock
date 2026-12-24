@@ -5,7 +5,7 @@
     "": {
       "name": "comfyui-gallery-loader",
       "dependencies": {
-        "@laurigates/comfy-modal-kit": "^0.14.0",
+        "@laurigates/comfy-modal-kit": "^0.15.0",
       },
       "devDependencies": {
         "@biomejs/biome": "^2.4.15",
@@ -85,7 +85,7 @@
 
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
-    "@laurigates/comfy-modal-kit": ["@laurigates/comfy-modal-kit@0.14.0", "", {}, "sha512-XWW7wZIvWreoWHJtWWwYkV4YjEo6j/vFXI4OqovaXzIarjj02FjGQw+N+HDGegpluALGrkuRXXxyh4aZM/mPlA=="],
+    "@laurigates/comfy-modal-kit": ["@laurigates/comfy-modal-kit@0.15.0", "", {}, "sha512-Ju4tQoftUacQHhyeahu3ABTUkav8Z5aZ30iPRrMwfNs+QloSQF8G3jyfatKlW54Bd0F0UuvVVM67yy1brnvyww=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
