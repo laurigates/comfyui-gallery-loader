@@ -789,11 +789,12 @@ def _maybe_start_sweep() -> None:
 def _sweep_reaches(base: str) -> bool:
     """True when the background sweep walks ``base``.
 
-    The sweep covers the sandboxed roots and follows no symlinks, so it misses
-    two kinds of folder a listing can show: a path-mode folder elsewhere in
-    ``_read_roots()``, and anything behind a link such as
-    ``output/renders -> /mnt/nas/renders``. Files there would stay
-    ``"unscanned"`` for good.
+    The sweep covers the sandboxed roots, follows no symlinks and skips hidden,
+    ``clipspace`` and ``__pycache__`` folders. A listing can still show what it
+    misses: a path-mode folder elsewhere in ``_read_roots()``, anything behind a
+    link such as ``output/renders -> /mnt/nas/renders``, and the skipped folders
+    when opened directly (the picker opens in ``input/clipspace`` for a
+    mask-editor image). Files there would stay ``"unscanned"`` for good.
     """
     target = os.path.abspath(base)
     for type_name in SANDBOXED_TYPES:
@@ -807,6 +808,12 @@ def _sweep_reaches(base: str) -> bool:
         except ValueError:
             continue
         rel = os.path.relpath(target, root)
+        # Mirrors safeview_store.walk_candidates, which is vendored.
+        if rel != "." and any(
+            part.startswith(".") or part in ("clipspace", "__pycache__")
+            for part in rel.split(os.sep)
+        ):
+            continue
         # A symlinked ROOT is fine (the sweep starts from it); a link below the
         # root is not, and resolves somewhere other than root + rel.
         if os.path.realpath(target) == os.path.normpath(os.path.join(os.path.realpath(root), rel)):

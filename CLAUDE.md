@@ -526,7 +526,8 @@ the tier and the other not is the split-brain the port closes.
   (`_maybe_start_sweep`, started by the first listing that reports
   `safe_unscanned > 0`, at most once per `SWEEP_MIN_INTERVAL`) covers the
   backlog under the sandboxed roots; a folder it does not walk (`_sweep_reaches`:
-  path mode elsewhere, or behind a symlink) gets `_start_listed_scan` over that
+  path mode elsewhere, behind a symlink, or a
+  hidden/`clipspace` folder) gets `_start_listed_scan` over that
   listing's own files instead (#131); `src/scan-warm.ts` covers renders made after it.
   `/safeview_warm` resolves through `_resolve_sandboxed_file` and is registered
   with `_mutating_post` — it writes only the cache, but it is still a
