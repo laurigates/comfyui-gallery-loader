@@ -626,6 +626,28 @@ class TestListedScan:
         assert gallery_loader._sweep_reaches(str(self.out / "day")) is True
         assert gallery_loader._sweep_reaches(str(tmp_path / "disk" / "day")) is False
 
+    @pytest.mark.parametrize("sub", ["clipspace", ".trash", "day/__pycache__", ".trash/day"])
+    def test_a_folder_the_sweep_skips_gets_its_verdicts(self, sub):
+        """Opening the picker on a mask-editor image lands in input/clipspace."""
+        self._pair(self.out / sub)
+        _first, second = self._list_scan_list(type="output", subfolder=sub)
+        assert _by_name(second)["leather.png"]["prompt_match"] is True
+        assert _by_name(second)["cat.png"]["prompt_match"] is False
+        assert self.sweeps == []
+
+    def test_sweep_reach_agrees_with_the_real_walk(self):
+        """The skip list is the vendored walker's; this fails if it changes."""
+        subs = ["", "day", "clipspace", ".trash", "day/__pycache__", "clipspace-old"]
+        for sub in subs:
+            (self.out / sub).mkdir(parents=True, exist_ok=True)
+            (self.out / sub / "x.png").write_bytes(b"x")
+        walked = {
+            os.path.dirname(f) for f in safeview_store.walk_candidates([str(self.out)], {".png"})
+        }
+        for sub in subs:
+            folder = str(self.out / sub) if sub else str(self.out)
+            assert gallery_loader._sweep_reaches(folder) is (folder in walked), sub
+
     def test_a_scan_that_cached_nothing_is_not_repeated_by_the_poll(self, monkeypatch):
         """Paired positive: a file the last scan did not see does start one."""
         calls = []
