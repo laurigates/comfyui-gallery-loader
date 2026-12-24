@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.42](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.41...comfyui-gallery-loader-v0.1.42) (2026-12-24)
+
+
+### Features
+
+* **picker:** show each audio take's length on its card ([ca2fa8a](https://github.com/laurigates/comfyui-gallery-loader/commit/ca2fa8a338b5eb0c039b94d2439ffc797bd9c730)), refs [#116](https://github.com/laurigates/comfyui-gallery-loader/issues/116)
+
+
+### Bug Fixes
+
+* **safe-view:** scan clipspace and hidden folders too ([#171](https://github.com/laurigates/comfyui-gallery-loader/issues/171)) ([a74ba63](https://github.com/laurigates/comfyui-gallery-loader/commit/a74ba63bc19eddfa89ed858552e833f1f84f76d3)), refs [#131](https://github.com/laurigates/comfyui-gallery-loader/issues/131)
+* **safe-view:** scan prompt text in folders the sweep never walks ([e8dcefe](https://github.com/laurigates/comfyui-gallery-loader/commit/e8dcefe4e7a5a4d3e58df917dc387299f1999241)), refs [#131](https://github.com/laurigates/comfyui-gallery-loader/issues/131)
+
+
+### Miscellaneous
+
+* **deps:** update all non-major dependencies ([#137](https://github.com/laurigates/comfyui-gallery-loader/issues/137)) ([2d66ee5](https://github.com/laurigates/comfyui-gallery-loader/commit/2d66ee5ad79fc634d050670a75cbf385d7ec1c1a))
+* **deps:** update ruff to v0.17.7 ([#166](https://github.com/laurigates/comfyui-gallery-loader/issues/166)) ([098745e](https://github.com/laurigates/comfyui-gallery-loader/commit/098745ecf3d166b3ea15bb2a5df1953d97c68970))
+
 ## [0.1.41](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.40...comfyui-gallery-loader-v0.1.41) (2026-12-23)
 
 
