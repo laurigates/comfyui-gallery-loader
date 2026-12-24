@@ -77,7 +77,7 @@ NODE_VERSION_FILE = REPO / ".node-version"
 MIN_NODE_MAJOR = 25
 
 # Commands that reach a Node bin rather than running under bun.
-NODE_DRIVEN_COMMANDS = ("bun run test", "bun run test:e2e")
+NODE_DRIVEN_COMMANDS = ("bun run test", "bun run test:coverage", "bun run test:e2e")
 
 # Of those, the jobs that must pin — and the ones that must NOT (see the
 # module docstring). Every Node-driven job belongs to exactly one list, which
