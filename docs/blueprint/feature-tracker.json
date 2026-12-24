@@ -3,7 +3,7 @@
   "project": "comfyui-gallery-loader",
   "description": "ComfyUI custom-node pack with a card-grid picker for images and VHS path loaders",
   "created_at": "2026-05-28",
-  "last_updated": "2026-05-28",
+  "last_updated": "2026-12-22",
   "current_phase": "v0.1.0-initial-release",
   "prd_status": "Active",
   "statistics": {
@@ -23,8 +23,15 @@
       "status": "complete",
       "priority": "P0",
       "features": [
-        "FR-001", "FR-002", "FR-003", "FR-004", "FR-005",
-        "FR-006", "FR-007", "FR-008", "FR-009"
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009"
       ]
     }
   ],
@@ -39,7 +46,11 @@
       "related_to": ["ADR-0002"],
       "phase": "v0.1.0-initial-release",
       "implementation": {
-        "files": ["gallery_loader.py", "web/js/gallery_loader.js", "web/css/gallery_loader.css"]
+        "files": [
+          "gallery_loader.py",
+          "src/gallery_loader.ts",
+          "web/css/gallery_loader.css"
+        ]
       }
     },
     {
@@ -52,7 +63,7 @@
       "related_to": ["ADR-0008", "ADR-0009"],
       "phase": "v0.1.0-initial-release",
       "implementation": {
-        "files": ["web/js/image-picker.js", "web/js/modal-shell.js"]
+        "files": ["src/image-picker.ts"]
       }
     },
     {
@@ -65,7 +76,7 @@
       "related_to": ["ADR-0008", "ADR-0009"],
       "phase": "v0.1.0-initial-release",
       "implementation": {
-        "files": ["web/js/image-picker.js"]
+        "files": ["src/image-picker.ts"]
       }
     },
     {
@@ -78,9 +89,10 @@
       "related_to": ["FR-002"],
       "phase": "v0.1.0-initial-release",
       "implementation": {
-        "files": ["web/js/modal-fuzzy.js"],
+        "files": ["src/image-picker.ts"],
         "tests": ["tests/js/modal-fuzzy.test.js"]
-      }
+      },
+      "note": "Modal shell and fuzzy matcher come from @laurigates/comfy-modal-kit."
     },
     {
       "id": "FR-005",
@@ -106,7 +118,7 @@
       "related_to": ["ADR-0008"],
       "phase": "v0.1.0-initial-release",
       "implementation": {
-        "files": ["gallery_loader.py", "web/js/image-picker.js"]
+        "files": ["gallery_loader.py", "src/image-picker.ts"]
       }
     },
     {
@@ -119,8 +131,9 @@
       "related_to": ["FR-002"],
       "phase": "v0.1.0-initial-release",
       "implementation": {
-        "files": ["web/js/modal-shell.js"]
-      }
+        "files": ["src/image-picker.ts"]
+      },
+      "note": "Modal shell and fuzzy matcher come from @laurigates/comfy-modal-kit."
     },
     {
       "id": "FR-008",
@@ -132,13 +145,13 @@
       "related_to": ["ADR-0009"],
       "phase": "v0.1.0-initial-release",
       "implementation": {
-        "files": ["web/js/image-picker.js"]
+        "files": ["src/image-picker.ts"]
       }
     },
     {
       "id": "FR-009",
       "title": "Static asset serving",
-      "description": "Pack served via WEB_DIRECTORY=\"./web\". Pack directory name comfyui-gallery-loader/ is part of the served URL prefix.",
+      "description": "Pack served via WEB_DIRECTORY=\"./web/dist\". Pack directory name comfyui-gallery-loader/ is part of the served URL prefix.",
       "priority": "P0",
       "status": "complete",
       "source": "PRD-001",

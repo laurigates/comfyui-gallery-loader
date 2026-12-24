@@ -1,14 +1,29 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "pre-commit": {
     "enabled": true
   },
   "packageRules": [
     {
       "description": "One ruff version for CI (uv.lock), local runs and the pre-commit hook; tests/test_ci_ruff_pin.py fails if they diverge.",
-      "matchDepNames": ["ruff", "astral-sh/ruff-pre-commit"],
+      "matchDepNames": [
+        "ruff",
+        "astral-sh/ruff-pre-commit"
+      ],
       "groupName": "ruff"
+    },
+    {
+      "description": "Runtime dependencies belong to the ComfyUI host: keep the lower bound, never pin. An exact pin makes installers downgrade the host's frontend.",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchDepTypes": [
+        "project.dependencies"
+      ],
+      "rangeStrategy": "replace"
     }
   ]
 }

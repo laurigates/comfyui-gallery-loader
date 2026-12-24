@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.41](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.40...comfyui-gallery-loader-v0.1.41) (2026-12-23)
+
+
+### Documentation
+
+* **blueprint:** sync tracker paths and manifest with the code ([#167](https://github.com/laurigates/comfyui-gallery-loader/issues/167)) ([0ba5e50](https://github.com/laurigates/comfyui-gallery-loader/commit/0ba5e50525f4e0546db1748a62588268b27df646))
+
+
+### Miscellaneous
+
+* **deps:** update dependency filelock to v4.3.0 [security] ([#165](https://github.com/laurigates/comfyui-gallery-loader/issues/165)) ([8ae1387](https://github.com/laurigates/comfyui-gallery-loader/commit/8ae1387a31b158687eb3728ed8e64794ab07e006))
+
 ## [0.1.40](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.39...comfyui-gallery-loader-v0.1.40) (2026-12-18)
 
 
