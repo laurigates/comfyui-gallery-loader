@@ -601,6 +601,30 @@
       "after": "// way. `.mp4` is in it, since VHS_LoadAudioUpload pulls the audio track out of\n// a video container \u2014 so this is NOT our AUDIO_EXTS and must not be replaced by"
     },
     {
+      "label": "DURATION \u2014 no probe limit (a flat listing opens a media player per card)",
+      "file": "src/audio-duration.ts",
+      "before": "running.size < MAX_PROBES",
+      "after": "running.size < Infinity"
+    },
+    {
+      "label": "DURATION \u2014 an answered probe is never released (players pile up to the engine's cap)",
+      "file": "src/audio-duration.ts",
+      "before": "      el.removeAttribute(\"src\");\n      el.load();\n      running.delete(release);",
+      "after": "      running.delete(release);"
+    },
+    {
+      "label": "DURATION \u2014 dispose leaves the running probes going",
+      "file": "src/audio-duration.ts",
+      "before": "    for (const release of [...running]) release();",
+      "after": ""
+    },
+    {
+      "label": "DURATION \u2014 known lengths are probed again on every render",
+      "file": "src/audio-duration.ts",
+      "before": "      known.set(key, seconds);\n",
+      "after": ""
+    },
+    {
       "label": "AUDIO \u2014 the write RESOLVER's gate refuses audio, so an audio file in a sandboxed root cannot be rated or tagged",
       "file": "gallery_loader.py",
       "before": "    if os.path.splitext(name)[1].lower() not in MEDIA_EXTS:\n        return None, \"unsupported file type\"\n    base, err = _resolve_listing_base(type_name, subfolder, \"\")",
@@ -663,14 +687,32 @@
     {
       "label": "PROMPT backend \u2014 the sweep starts on every listing, cached or not (a warm library re-walks per request)",
       "file": "gallery_loader.py",
-      "before": "    if unscanned:\n        _maybe_start_sweep()",
-      "after": "    if True:\n        _maybe_start_sweep()"
+      "before": "    if unscanned:\n        if _sweep_reaches(base):",
+      "after": "    if True:\n        if _sweep_reaches(base):"
     },
     {
       "label": "INERT sweep trigger \u2014 it never fires (nothing ever warms the backlog)",
       "file": "gallery_loader.py",
-      "before": "    if unscanned:\n        _maybe_start_sweep()",
-      "after": "    if False:\n        _maybe_start_sweep()"
+      "before": "    if unscanned:\n        if _sweep_reaches(base):",
+      "after": "    if False:\n        if _sweep_reaches(base):"
+    },
+    {
+      "label": "PROMPT backend \u2014 a folder outside the sweep is handed to the sweep (its files stay unscanned forever, #131)",
+      "file": "gallery_loader.py",
+      "before": "        if _sweep_reaches(base):",
+      "after": "        if True:"
+    },
+    {
+      "label": "PROMPT backend \u2014 a symlink below a sandboxed root counts as swept (the sweep follows no links)",
+      "file": "gallery_loader.py",
+      "before": "        if os.path.realpath(target) == os.path.normpath(os.path.join(os.path.realpath(root), rel)):",
+      "after": "        if rel:"
+    },
+    {
+      "label": "PROMPT backend \u2014 a listed scan that cached nothing repeats on every poll",
+      "file": "gallery_loader.py",
+      "before": "    if keys <= _listed_keys and now - _listed_started_at < SWEEP_MIN_INTERVAL:",
+      "after": "    if False:"
     },
     {
       "label": "INERT prompt backend \u2014 every verdict is `unscanned` (the whole library blurs; a one-sided cold-cache test cannot see it)",

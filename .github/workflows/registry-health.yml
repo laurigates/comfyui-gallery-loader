@@ -14,8 +14,7 @@ name: Registry health
 #      version, and Deleted is expected to (not yet verified against /install).
 #      Each alert carries a hidden marker; a run whose verdict matches the
 #      newest marker on the open issue posts nothing, and an unchanged Flagged
-#      verdict with no phantom version ends with a warning instead of failing
-#      the run.
+#      verdict ends with a warning instead of failing the run.
 #
 # The registry security scan is async: a freshly published version is Pending
 # for a while before it flips to Active or Flagged. So a run triggered right
@@ -36,6 +35,13 @@ permissions:
   issues: write
   statuses: write # emit the "Comfy Registry / scan" commit status
 
+# The marker dedupe reads the tracking issue, then comments. A post-publish
+# poll (up to ~30 min) overlapping the daily schedule could both read "no
+# matching marker" and both comment, so queue runs instead of overlapping them.
+concurrency:
+  group: registry-health
+  cancel-in-progress: false
+
 jobs:
   check:
     name: Check registry release status
@@ -48,6 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PENDING_GRACE_HOURS: "6" # scan normally completes well under this
           ISSUE_LABEL: "registry-health"
+          TYPE_LABEL: "chore"
           # Commit the status to the release commit that triggered Publish;
           # otherwise (schedule/dispatch) to the checked-out HEAD.
           STATUS_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -102,8 +109,13 @@ jobs:
             fi
           done
 
-          highest=$(jq -r '.[].version' versions.json | sort -V | tail -1)
-          body=$(mktemp); problem=""
+          # The versions endpoint lists every status, Deleted and Banned included.
+          # /install resolves only among Active, Flagged and Pending
+          # (registry-backend GetLatestNodeVersion), so only those can be phantoms.
+          highest=$(jq -r '.[] | select(.status == "NodeVersionStatusActive"
+              or .status == "NodeVersionStatusFlagged"
+              or .status == "NodeVersionStatusPending") | .version' versions.json | sort -V | tail -1)
+          body=$(mktemp); problem=""; findings=""; resolved=""
 
           if [ -z "$status" ]; then
             problem="missing"
@@ -123,6 +135,11 @@ jobs:
                   map("  - `\(.issue_type // .error_type // .type // "?")` (\(.scanner // "?")) in `\(.file_path // .path // "?")`: \(.description // "" | tostring | .[0:200])")
                   | join("\n")
                 else "  - \(tostring | .[0:400])" end' versions.json)
+            # The raw reason, one line. Deleted prints it as-is: registry-backend
+            # sets "Node zip file doesn't exist" when it deletes a version whose
+            # upload never landed, the only sign a deletion was automatic.
+            reason=$(jq -r --arg v "$ver" '.[] | select(.version==$v) | .status_reason // ""
+              | tostring | gsub("\\s+"; " ") | .[0:400]' versions.json)
             # What a clean install actually gets. /install returns the newest
             # NON-BANNED version: Flagged still installs, Banned falls back —
             # possibly to a very old, itself-deprecated version. Deleted is
@@ -143,7 +160,11 @@ jobs:
               header="Declared version **\`${ver}\`** is **Banned** by Comfy-Org registry moderation."
             elif [ "$status" = "NodeVersionStatusDeleted" ]; then
               problem="deleted"
-              impact="- Clean installs are expected to fall back to an older version (not yet verified against \`/install\`): ${installs}. The fallback can be much older than \`${ver}\`."
+              if [ "$resolved" = "$ver" ]; then
+                impact="- Clean installs still get the deleted version itself: ${installs}."
+              else
+                impact="- Clean installs are expected to fall back to an older version (not yet verified against \`/install\`): ${installs}. The fallback can be much older than \`${ver}\`."
+              fi
               header="Declared version **\`${ver}\`** is **Deleted** from the Comfy Registry."
               remedy="- Publish a new version (> \`${ver}\`) to supersede it, or check ${dash} if the deletion was unintended."
             else
@@ -154,8 +175,8 @@ jobs:
               else
                 impact="- Flagged is not Banned, so installs are not blocked by this status: ${installs}."
               fi
-              # The listing's latest_version can itself be a Flagged version, so
-              # report a discoverability gap only when it differs from ${ver}.
+              # The listing can show the Flagged version itself, so say nothing
+              # about discoverability unless it actually shows another version.
               if [ "$listed" != "$ver" ]; then
                 listing="- Discoverability is affected: the registry listing's \`latest_version\` shows **\`${listed:-none}\`** rather than \`${ver}\`."
               fi
@@ -165,8 +186,11 @@ jobs:
               printf '%s\n' "$header" "" "$impact"
               [ -z "$listing" ] || printf '%s\n' "$listing"
               # Deletion is not a scan verdict, so a Deleted body has no
-              # findings section — not even "(none reported)".
-              if [ "$problem" != "deleted" ]; then
+              # findings section — not even "(none reported)" — but it does
+              # carry the registry's reason when one is set.
+              if [ "$problem" = "deleted" ]; then
+                [ -z "$reason" ] || printf '%s\n' "- Registry reason: ${reason}"
+              else
                 printf '%s\n' \
                   "- Scan findings (\`include_status_reason=true\`):" \
                   "${findings:-  - (none reported)}"
@@ -203,24 +227,35 @@ jobs:
           fi
 
           gh label create "$ISSUE_LABEL" --color FBCA04 --description "Comfy Registry publish health" --force >/dev/null 2>&1 || true
+          # The type label keeps the weekly issue-label audit from reporting this
+          # issue as missing_type. No --force: an existing label keeps its look.
+          gh label create "$TYPE_LABEL" --description "Maintenance" >/dev/null 2>&1 || true
           # No error suppression: a failed lookup must fail the run, not read
           # as "no open issue" and open a duplicate.
           existing=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number')
 
           if [ -n "$problem" ]; then
             # The marker identifies the verdict, so a repeat run can tell it
-            # already reported this one. It renders as nothing.
-            marker="<!-- registry-health ver=${ver} problem=${problem} phantom=${phantom:-none} -->"
+            # already reported this one. It renders as nothing. The /install
+            # fallback and a digest of the findings are part of the verdict: a
+            # re-scan or a moved fallback is news even under the same problem.
+            findings_digest=$(printf '%s' "$findings" | sha256sum | cut -c1-12)
+            marker="<!-- registry-health ver=${ver} problem=${problem} phantom=${phantom:-none} resolved=${resolved:-none} findings=${findings_digest} -->"
             title="Registry: release ${ver} not healthy (${problem})"
             { echo "_Detected by the registry-health workflow on $(date -u +%FT%TZ)._"; echo "$marker"; } >> "$body"
             unchanged=""
             if [ -z "$existing" ]; then
-              gh issue create --title "$title" --label "$ISSUE_LABEL" --body-file "$body"
+              gh issue create --title "$title" --label "$ISSUE_LABEL" --label "$TYPE_LABEL" --body-file "$body"
             else
               # Newest marker this workflow wrote, from the issue body or any
-              # comment; comments without a marker (people, older runs) are skipped.
-              alerts=$(gh issue view "$existing" --json body,comments \
-                --jq '[.body] + [.comments[].body] | map(select(contains("<!-- registry-health "))) | last // ""')
+              # comment. Only the bot's entries count (gh names it app/github-actions
+              # on the body, github-actions on comments), so a person quoting an
+              # older marker cannot reset the dedupe state.
+              alerts=$(gh issue view "$existing" --json author,body,comments \
+                --jq '[{a: .author.login, b: .body}] + [.comments[] | {a: .author.login, b: .body}]
+                  | map(select((.a // "") | test("^(app/)?github-actions(\\[bot\\])?$")) | .b
+                        | select(contains("<!-- registry-health ")))
+                  | last // ""')
               last=$(grep -oE '<!-- registry-health [^>]*-->' <<<"$alerts" | tail -n1 || true)
               if [ "$last" = "$marker" ]; then
                 unchanged=1
@@ -233,7 +268,8 @@ jobs:
             # Flagged still installs, so an unchanged Flagged verdict needs no
             # new action and should not turn the schedule red every day. The
             # commit status set above stays failure, so the verdict stays visible.
-            # A phantom version still needs a release above it, so it keeps exit 1.
+            # A phantom does need action (a release above it), and problem stays
+            # "flagged" when one is present, so it keeps the run red.
             if [ -n "$unchanged" ] && [ "$problem" = "flagged" ] && [ -z "$phantom" ]; then
               echo "::warning::release ${ver} is still flagged, unchanged since the last alert on #${existing}"
               exit 0
