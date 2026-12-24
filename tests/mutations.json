@@ -697,6 +697,12 @@
       "after": "    if False:\n        if _sweep_reaches(base):"
     },
     {
+      "label": "PROMPT backend \u2014 a folder the sweep skips (clipspace) is left to the sweep",
+      "file": "gallery_loader.py",
+      "before": "part.startswith(\".\") or part in (\"clipspace\", \"__pycache__\")",
+      "after": "False and part"
+    },
+    {
       "label": "PROMPT backend \u2014 a folder outside the sweep is handed to the sweep (its files stay unscanned forever, #131)",
       "file": "gallery_loader.py",
       "before": "        if _sweep_reaches(base):",
