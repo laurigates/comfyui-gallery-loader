@@ -31,6 +31,10 @@ fix: fix-py fix-js
 test-py:
     uv run pytest -v
 
+# Vitest with the coverage thresholds from vitest.config.js, as CI runs it.
+coverage:
+    bun run test:coverage
+
 # Run vitest
 test-js:
     npm test
@@ -134,3 +138,13 @@ assets:
 screenshots:
     docker build -f screenshots/Dockerfile -t comfyui-gallery-loader-screenshots .
     docker run --rm -v "$(pwd)/docs:/out" comfyui-gallery-loader-screenshots
+
+# Compile the TypeScript source to web/dist/ (committed; CI fails when it is stale).
+[group: "build"]
+build:
+    bun run build
+
+# Remove caches, installed packages and coverage output (web/dist is committed and stays).
+[group: "build"]
+clean:
+    rm -rf node_modules coverage .pytest_cache .ruff_cache .venv

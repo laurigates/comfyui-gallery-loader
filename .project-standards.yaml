@@ -1,0 +1,18 @@
+# Read by /configure:status and /configure:all.
+standards_version: "2025.1"
+project_type: "python"
+last_configured: "2026-12-24"
+
+components:
+  pre-commit: "2025.1"
+  gitattributes: "2025.1"
+  gitignore: "2025.1"
+  linting: "2025.1"
+  formatting: "2025.1"
+  editor: "2025.1"
+  justfile: "2025.1"
+  dockerfile: "2025.1"
+  coverage: "2025.1"
+  dead-code: "2025.1"
+
+deviations: []
