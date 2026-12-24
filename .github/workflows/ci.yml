@@ -35,10 +35,8 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Setup Biome
+        # Installs the version bun.lock resolves, so CI, the hook and `bun run lint` agree.
         uses: biomejs/setup-biome@v2
-        with:
-          # Pin to the schema version declared in biome.json.
-          version: 2.6.11
 
       - name: Biome check
         run: biome check .
