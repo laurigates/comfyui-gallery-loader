@@ -10,7 +10,7 @@ lint-py:
 
 # Lint JavaScript with biome (read-only)
 lint-js:
-    npx --yes @biomejs/biome check .
+    bunx --no-install biome check .
 
 # Lint both
 lint: lint-py lint-js
@@ -22,7 +22,7 @@ fix-py:
 
 # Fix JavaScript (biome check --write)
 fix-js:
-    npx --yes @biomejs/biome check --write .
+    bunx --no-install biome check --write .
 
 # Fix both
 fix: fix-py fix-js
