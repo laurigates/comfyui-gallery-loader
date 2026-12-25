@@ -37,7 +37,7 @@ coverage:
 
 # Run vitest
 test-js:
-    npm test
+    bun run test:coverage
 
 # Run both Python and JavaScript tests
 test: test-py test-js

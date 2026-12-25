@@ -124,7 +124,7 @@ dependency not in `requirements.txt` — bump `COMFYUI_REF` to a tag whose
 
 | Path | Purpose |
 |---|---|
-| `Dockerfile` | ComfyUI + CPU torch + Node 22 + Playwright + Chromium; seeds sample images at build time |
+| `Dockerfile` | ComfyUI + CPU torch + Node + Playwright + Chromium; seeds sample images at build time |
 | `entrypoint.sh` | Launches ComfyUI, waits for `/system_stats`, runs `capture.mjs`, asserts both PNGs exist |
 | `capture.mjs` | Playwright driver (single-file ESM) — loads workflow, captures inline grid + modal |
 | `seed_images.py` | PIL sample-image seeder for `input/`/`output/`/`temp/` |
