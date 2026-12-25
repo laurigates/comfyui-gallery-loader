@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-gallery-loader"
 description = "Touch-friendly gallery picker for ComfyUI image and path widgets. Adds an inline card-grid LoadImage node, a modal picker over stock LoadImage with Input/Output/Temp tabs, and a filesystem browser for VHS path-loader nodes (single image, image directory, video)."
-version = "0.1.40"
+version = "0.1.43"
 license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.10"
@@ -37,7 +37,7 @@ Issues = "https://github.com/laurigates/comfyui-gallery-loader/issues"
 
 [dependency-groups]
 dev = [
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "pytest>=8",
     "pre-commit>=4",
     "pathspec>=1.1.1",

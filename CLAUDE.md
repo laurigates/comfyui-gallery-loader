@@ -61,6 +61,7 @@ changes the committed widget value. See `xmp_meta.py` and ADR-0011.
 | `src/gallery_loader.ts` | Inline-grid frontend for the `GalleryLoadImage` node (TS port of the former `web/js/gallery_loader.js`). |
 | `src/image-picker.ts` | Modal picker for stock `LoadImage` + VHS path loaders (TS port; consumes `@laurigates/comfy-modal-kit`). |
 | `src/scan-warm.ts` | Port of `comfyui-image-browser/src/scan-warm.ts`: an `executed` websocket listener that posts each fresh render's `images` + `video` outputs to `POST /gallery_loader/safeview_warm`, so the newest card is not stuck `"unscanned"`. Installed once, by the picker extension's `setup()`; gated per event on `MatchPrompt`. |
+| `src/audio-duration.ts` | The length label on the picker's audio cards: a queue of short-lived `<audio>` probes behind an `IntersectionObserver`, plus `formatDuration`. |
 | `src/safe-tag.ts` | The `🙈` mark-sensitive control, shared by both frontends: whether a file already carries the keyword, the `/tag` request body, and the button markup. **Which** keyword it writes is the kit's `sensitiveKeyword` (0.14.0) — that half moved out because `comfyui-image-browser` carried a byte-identical copy and both packs write the same files; the rest is per-pack and has diverged on purpose. |
 | `src/comfyui-shims.d.ts` | Types the `/scripts/app.js` runtime import via the `tsconfig.json` `paths` shim. |
 | `web/css/gallery_loader.css` | Inline-grid styles, copied into `web/dist/css/` by the build. (The modal injects its own `<style>` from `image-picker.ts`.) |
@@ -371,22 +372,21 @@ moving the clamp into it would re-expand an empty intersection and break
 directory mode's `.__none__` sentinel into listing every image. There is a test
 named for that trap; the "cleaner" refactor is the wrong one.
 
-### AUDIO_EXTS lives in two places and there is no gate on the pair
+### The media sets live in two places, and a test holds them equal
 
-`gallery_loader.py` and `src/image-picker.ts` each declare their own
-`AUDIO_EXTS`. The kit exports `IMG_EXTS` / `VIDEO_EXTS` but has no audio
-equivalent yet, and adding one is a `comfy-modal-kit` change — which forces a
-13-pack fleet rollout for a set only this pack reads today. So the duplication
-is deliberate and **unguarded**: the backend clamps `/list` to `MEDIA_EXTS`, so
-an extension the frontend asks for and the backend lacks lists nothing, with no
-error anywhere. The mutation table carries a drift entry in each direction.
-Promoting it into the kit is tracked as a follow-up to issue #88.
+The frontend takes `IMG_EXTS`, `VIDEO_EXTS` and `AUDIO_EXTS` from the kit
+(`AUDIO_EXTS` since 0.15.0). `gallery_loader.py` declares its own copy of all
+three, because Python cannot import the kit. The backend clamps `/list` to
+`MEDIA_EXTS`, so an extension the frontend asks for and the backend lacks lists
+nothing, with no error anywhere. `tests/js/media-exts.test.js` reads the Python
+literals out of the source and compares them with the kit's, so a kit bump that
+changes a set fails there until the backend follows.
 
 Three sets, three different jobs — do not collapse them:
 
 | Set | Source of truth | Fed to |
 |---|---|---|
-| `AUDIO_EXTS` (ours) | mimetype-audio extensions core `LoadAudio`'s combo picks up | core `LoadAudio`'s picker, and the card kind |
+| `AUDIO_EXTS` (kit) | mimetype-audio extensions core `LoadAudio`'s combo picks up | core `LoadAudio`'s picker, and the card kind |
 | `VHS_AUDIO_EXTS` | VHS `audio_extensions` — **carries `.mp4`** | `VHS_LoadAudioUpload` only |
 | `vhs_path_extensions` | read off the widget at runtime | `VHS_LoadAudio` (path) |
 
@@ -415,9 +415,13 @@ spies on `HTMLMediaElement.prototype.play/pause/load`: that suite asserts which
 element was asked to play which URL. `tests/e2e/audio-preview.spec.js` is where
 playback itself is asserted, in Chromium against the stub server's WAV bytes.
 
-No duration label yet (issue #116's other half): `image_meta.py` reads image and
-video containers only, and the kit's `installLazyMedia` promotes only `<video>`
-from `preload="none"` (laurigates/comfy-modal-kit#38).
+The length under an audio card's name comes from the **browser**
+(`src/audio-duration.ts`), not the backend: `image_meta.py` reads image and video
+containers only. Each label near the viewport gets a throwaway, never-attached
+`<audio preload="metadata">`, at most four at once, released as soon as it
+answers. Do not swap it for an `<audio data-src>` per card: engines cap live media
+players per page, and the preview's "one `<audio>` in the dialog" rule is
+asserted. ⓘ metadata for audio is still missing (issue #116).
 
 ### Safe View: the Python matcher is a PORT, and the address is LOGICAL
 
@@ -521,7 +525,10 @@ the tier and the other not is the split-brain the port closes.
 - **Two warmers, neither subsumes the other.** The lazy background sweep
   (`_maybe_start_sweep`, started by the first listing that reports
   `safe_unscanned > 0`, at most once per `SWEEP_MIN_INTERVAL`) covers the
-  backlog; `src/scan-warm.ts` covers renders made after it.
+  backlog under the sandboxed roots; a folder it does not walk (`_sweep_reaches`:
+  path mode elsewhere, behind a symlink, or a
+  hidden/`clipspace` folder) gets `_start_listed_scan` over that
+  listing's own files instead (#131); `src/scan-warm.ts` covers renders made after it.
   `/safeview_warm` resolves through `_resolve_sandboxed_file` and is registered
   with `_mutating_post` — it writes only the cache, but it is still a
   state-changing POST.

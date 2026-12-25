@@ -1,7 +1,7 @@
 {
   "format_version": "3.5.0",
   "created_at": "2026-05-28T00:00:00.000Z",
-  "updated_at": "2026-12-14T05:55:08Z",
+  "updated_at": "2026-12-22T14:45:22Z",
   "created_by": {
     "blueprint_plugin": "3.52.7"
   },
@@ -25,7 +25,6 @@
   },
   "id_registry": {
     "last_prd": 1,
-    "last_adr": 9,
     "last_trp": 1,
     "documents": {
       "PRD-001": {

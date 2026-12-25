@@ -70,6 +70,31 @@ test("▶ plays a sandboxed take in place; a second take takes over the one elem
   await expect(playBtn(page, "take-0002.wav")).toHaveAttribute("aria-pressed", "false");
 });
 
+test("each take shows its length, read from the file, with no player left behind", async ({
+  page,
+}) => {
+  await openPicker(page, { value: "audio-2/take-0001.wav [output]" });
+  await waitForFileCards(page, 2);
+  // The fixture's WAVs are ten seconds long.
+  await expect(page.locator(`${FILE_CARD} .ip-duration`)).toHaveText(["0:10", "0:10"]);
+  expect((await previewState(page)).count).toBe(0);
+});
+
+test("only takes near the viewport are probed in a long folder", async ({ page }) => {
+  const probed = new Set();
+  page.on("request", (r) => {
+    if (r.url().includes("/api/view")) probed.add(r.url());
+  });
+  await openPicker(page, { value: "audio-200/take-0001.wav [output]" });
+  await waitForFileCards(page, 200);
+  await expect(page.locator(`${FILE_CARD}[data-name="take-0001.wav"] .ip-duration`)).toHaveText(
+    "0:10",
+  );
+  await page.waitForTimeout(500);
+  expect(probed.size).toBeGreaterThan(0);
+  expect(probed.size).toBeLessThan(50);
+});
+
 test("closing the picker mid-take stops playback and drops the source", async ({ page }) => {
   await openPicker(page, { value: "audio-2/take-0001.wav [output]" });
   await waitForFileCards(page, 2);

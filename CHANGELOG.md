@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.1.43](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.42...comfyui-gallery-loader-v0.1.43) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** bump comfy-modal-kit to 0.15.0 and use its audio extensions ([#173](https://github.com/laurigates/comfyui-gallery-loader/issues/173)) ([03cfc39](https://github.com/laurigates/comfyui-gallery-loader/commit/03cfc39548b1be6a018c5f8d72d86f72903f5010))
+
+## [0.1.42](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.41...comfyui-gallery-loader-v0.1.42) (2026-12-24)
+
+
+### Features
+
+* **picker:** show each audio take's length on its card ([ca2fa8a](https://github.com/laurigates/comfyui-gallery-loader/commit/ca2fa8a338b5eb0c039b94d2439ffc797bd9c730)), refs [#116](https://github.com/laurigates/comfyui-gallery-loader/issues/116)
+
+
+### Bug Fixes
+
+* **safe-view:** scan clipspace and hidden folders too ([#171](https://github.com/laurigates/comfyui-gallery-loader/issues/171)) ([a74ba63](https://github.com/laurigates/comfyui-gallery-loader/commit/a74ba63bc19eddfa89ed858552e833f1f84f76d3)), refs [#131](https://github.com/laurigates/comfyui-gallery-loader/issues/131)
+* **safe-view:** scan prompt text in folders the sweep never walks ([e8dcefe](https://github.com/laurigates/comfyui-gallery-loader/commit/e8dcefe4e7a5a4d3e58df917dc387299f1999241)), refs [#131](https://github.com/laurigates/comfyui-gallery-loader/issues/131)
+
+
+### Miscellaneous
+
+* **deps:** update all non-major dependencies ([#137](https://github.com/laurigates/comfyui-gallery-loader/issues/137)) ([2d66ee5](https://github.com/laurigates/comfyui-gallery-loader/commit/2d66ee5ad79fc634d050670a75cbf385d7ec1c1a))
+* **deps:** update ruff to v0.17.7 ([#166](https://github.com/laurigates/comfyui-gallery-loader/issues/166)) ([098745e](https://github.com/laurigates/comfyui-gallery-loader/commit/098745ecf3d166b3ea15bb2a5df1953d97c68970))
+
+## [0.1.41](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.40...comfyui-gallery-loader-v0.1.41) (2026-12-23)
+
+
+### Documentation
+
+* **blueprint:** sync tracker paths and manifest with the code ([#167](https://github.com/laurigates/comfyui-gallery-loader/issues/167)) ([0ba5e50](https://github.com/laurigates/comfyui-gallery-loader/commit/0ba5e50525f4e0546db1748a62588268b27df646))
+
+
+### Miscellaneous
+
+* **deps:** update dependency filelock to v4.3.0 [security] ([#165](https://github.com/laurigates/comfyui-gallery-loader/issues/165)) ([8ae1387](https://github.com/laurigates/comfyui-gallery-loader/commit/8ae1387a31b158687eb3728ed8e64794ab07e006))
+
 ## [0.1.40](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.39...comfyui-gallery-loader-v0.1.40) (2026-12-18)
 
 

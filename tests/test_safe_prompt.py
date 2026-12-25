@@ -545,6 +545,125 @@ class TestSafeViewSweepTrigger:
         assert _by_name(second)["leather.png"]["prompt_match"] is True
 
 
+class TestListedScan:
+    """Folders the sweep never walks (#131): the listing's own files are scanned."""
+
+    @pytest.fixture(autouse=True)
+    def _fresh(self, tmp_path, monkeypatch):
+        import folder_paths
+
+        self.base = tmp_path / "comfy"
+        self.out = self.base / "output"
+        self.out.mkdir(parents=True)
+        self.sweeps = []
+        monkeypatch.setattr(folder_paths, "base_path", str(self.base), raising=False)
+        monkeypatch.setattr(
+            folder_paths, "get_directory_by_type", lambda t: str(self.base / t), raising=False
+        )
+        monkeypatch.setattr(
+            folder_paths, "get_user_directory", lambda: str(self.base / "user"), raising=False
+        )
+        monkeypatch.setattr(gallery_loader, "_maybe_start_sweep", lambda: self.sweeps.append(1))
+        monkeypatch.setattr(gallery_loader, "_listed_task", None)
+        monkeypatch.setattr(gallery_loader, "_listed_keys", frozenset())
+        monkeypatch.setattr(gallery_loader, "_listed_started_at", 0.0)
+
+    def _list_scan_list(self, **query):
+        async def run():
+            q = {"safe_kw": "nsfw", "safe_prompt": "1", **query}
+            first = await gallery_loader.gallery_list(_FakeGetRequest(q))
+            if gallery_loader._listed_task is not None:
+                await gallery_loader._listed_task
+            return first, await gallery_loader.gallery_list(_FakeGetRequest(q))
+
+        return asyncio.run(run())
+
+    def _pair(self, folder):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "leather.png").write_bytes(_png_with_prompt("a nsfw leather couch"))
+        (folder / "cat.png").write_bytes(_png_with_prompt("a cat in a hat"))
+
+    def test_a_path_mode_folder_outside_the_sweep_gets_its_verdicts(self):
+        self._pair(self.base / "elsewhere")
+        first, second = self._list_scan_list(type="path", path=str(self.base / "elsewhere"))
+        assert first._body["safe_unscanned"] == 2
+        assert second._body["safe_unscanned"] == 0
+        files = _by_name(second)
+        assert files["leather.png"]["prompt_match"] is True
+        assert files["cat.png"]["prompt_match"] is False
+        assert self.sweeps == []
+
+    def test_hiding_scans_the_files_it_dropped(self):
+        """With hiding on, an unscanned file is not in the response at all, so
+        the scan must take its input from the listing, not from what shipped."""
+        self._pair(self.base / "elsewhere")
+        first, second = self._list_scan_list(
+            type="path", path=str(self.base / "elsewhere"), safe_hide="1"
+        )
+        assert _by_name(first) == {}
+        assert set(_by_name(second)) == {"cat.png"}
+
+    def test_a_symlinked_output_subfolder_gets_its_verdicts(self, tmp_path):
+        self._pair(tmp_path / "nas")
+        (self.out / "renders").symlink_to(tmp_path / "nas", target_is_directory=True)
+        _first, second = self._list_scan_list(type="output", subfolder="renders")
+        assert _by_name(second)["leather.png"]["prompt_match"] is True
+        assert _by_name(second)["cat.png"]["prompt_match"] is False
+        assert self.sweeps == []
+
+    def test_CONTROL_a_folder_the_sweep_walks_is_left_to_the_sweep(self):
+        """By directory, not by listing type: path mode inside output/ too."""
+        self._pair(self.out / "day")
+        self._list_scan_list(type="output", subfolder="day")
+        self._list_scan_list(type="path", path=str(self.out / "day"))
+        assert gallery_loader._listed_task is None
+        assert self.sweeps
+
+    def test_a_symlinked_ROOT_is_still_the_sweeps(self, tmp_path):
+        self._pair(tmp_path / "disk" / "day")
+        self.out.rmdir()
+        self.out.symlink_to(tmp_path / "disk", target_is_directory=True)
+        assert gallery_loader._sweep_reaches(str(self.out / "day")) is True
+        assert gallery_loader._sweep_reaches(str(tmp_path / "disk" / "day")) is False
+
+    @pytest.mark.parametrize("sub", ["clipspace", ".trash", "day/__pycache__", ".trash/day"])
+    def test_a_folder_the_sweep_skips_gets_its_verdicts(self, sub):
+        """Opening the picker on a mask-editor image lands in input/clipspace."""
+        self._pair(self.out / sub)
+        _first, second = self._list_scan_list(type="output", subfolder=sub)
+        assert _by_name(second)["leather.png"]["prompt_match"] is True
+        assert _by_name(second)["cat.png"]["prompt_match"] is False
+        assert self.sweeps == []
+
+    def test_sweep_reach_agrees_with_the_real_walk(self):
+        """The skip list is the vendored walker's; this fails if it changes."""
+        subs = ["", "day", "clipspace", ".trash", "day/__pycache__", "clipspace-old"]
+        for sub in subs:
+            (self.out / sub).mkdir(parents=True, exist_ok=True)
+            (self.out / sub / "x.png").write_bytes(b"x")
+        walked = {
+            os.path.dirname(f) for f in safeview_store.walk_candidates([str(self.out)], {".png"})
+        }
+        for sub in subs:
+            folder = str(self.out / sub) if sub else str(self.out)
+            assert gallery_loader._sweep_reaches(folder) is (folder in walked), sub
+
+    def test_a_scan_that_cached_nothing_is_not_repeated_by_the_poll(self, monkeypatch):
+        """Paired positive: a file the last scan did not see does start one."""
+        calls = []
+        monkeypatch.setattr(
+            safeview_store, "scan_paths", lambda _db, paths: calls.append(len(paths)) or 0
+        )
+        self._pair(self.base / "elsewhere")
+        q = {"type": "path", "path": str(self.base / "elsewhere")}
+        self._list_scan_list(**q)
+        self._list_scan_list(**q)
+        assert calls == [2]
+        (self.base / "elsewhere" / "new.png").write_bytes(_png_with_prompt("a dog"))
+        self._list_scan_list(**q)
+        assert calls == [2, 3]
+
+
 # ---------------------------------------------------------------------------
 # POST /gallery_loader/safeview_warm
 # ---------------------------------------------------------------------------

@@ -29,6 +29,7 @@
 // unchanged — workflows that use it keep working.
 
 import {
+  AUDIO_EXTS,
   appendButtonWidget,
   applyStars,
   type ButtonWidgetHost,
@@ -82,6 +83,7 @@ import {
   warnRating,
 } from "@laurigates/comfy-modal-kit";
 import { app } from "/scripts/app.js";
+import { installDurationLabels } from "./audio-duration.js";
 import { hasSensitiveTag, markSensitiveHTML, postTag, TAG_URL } from "./safe-tag.js";
 import { installScanWarm } from "./scan-warm.js";
 
@@ -117,17 +119,16 @@ function debug(...args: unknown[]): void {
   if (DEBUG) console.debug(`[${EXT_NAME}]`, ...args);
 }
 
-// IMG_EXTS / VIDEO_EXTS / SANDBOXED_TYPES come from the kit (0.14.0). They were
-// hand-written here and byte-identically in comfyui-image-browser; both grids
-// render the same files off the same disk, so a widened set in one pack and not
-// the other shows a file as loadable in one grid and absent from the other.
+// IMG_EXTS / VIDEO_EXTS / SANDBOXED_TYPES (kit 0.14.0) and AUDIO_EXTS (0.15.0)
+// come from the kit. The image and video sets were hand-written here and
+// byte-identically in comfyui-image-browser; both grids render the same files
+// off the same disk, so a widened set in one pack and not the other shows a file
+// as loadable in one grid and absent from the other.
 //
-// AUDIO_EXTS has no kit equivalent yet, so it lives here and MUST stay in step
-// with `AUDIO_EXTS` in gallery_loader.py — the backend clamps /list to
-// MEDIA_EXTS, so an extension this set asks for and that one lacks lists
-// nothing, with no error to read. See issue #88's follow-up for promoting it
-// into the kit alongside IMG_EXTS / VIDEO_EXTS.
-const AUDIO_EXTS = new Set([".mp3", ".wav", ".ogg", ".oga", ".opus", ".flac", ".m4a", ".aac"]);
+// gallery_loader.py still declares its own copy of all three, because Python
+// cannot import the kit. The backend clamps /list to MEDIA_EXTS, so an extension
+// asked for here and absent there lists nothing, with no error to read;
+// tests/js/media-exts.test.js holds the two sides equal.
 
 // Persisted sort preference. One shared key across every picker flavour so a
 // user's "Name A→Z" choice sticks regardless of which node opened the modal.
@@ -1187,6 +1188,9 @@ export async function openImagePicker(
       scroller.dispose();
       disposeBackGuard?.();
       disposeBackGuard = null;
+      // Running duration probes hold a fetch each.
+      disposeDurations?.();
+      disposeDurations = null;
       // Nothing scheduled may outlive the modal: the change listener closes
       // over gridEl and repaints, so a surviving subscription would repaint a
       // detached grid on every settings change for the rest of the session —
@@ -2687,6 +2691,13 @@ export async function openImagePicker(
         mode !== "directory" && t.kind === "audio" && t.src
           ? `<button type="button" class="ip-play" data-src="${escHTML(t.src)}" aria-pressed="false" title="Preview">▶</button>`
           : "";
+      // The take's length, on the row an image uses for its dimensions. Filled
+      // in by installDurationLabels once the card is near the viewport; the
+      // no-break space holds the row's height so nothing shifts when it lands.
+      const duration =
+        t.kind === "audio" && t.src && !missing
+          ? `<div class="ip-meta ip-duration" data-duration-src="${escHTML(t.src)}" data-key="${escHTML(`${t.src}|${f.mtime}`)}">&nbsp;</div>`
+          : "";
       // 🙈 writes the user's first Safe View keyword into the file's
       // dc:subject. Offered only when there IS such a keyword (see
       // sensitiveKeyword), never on a missing pin — the write would address a
@@ -2722,7 +2733,7 @@ export async function openImagePicker(
                 ${subLabel}
                 <div class="ip-thumb">${thumbInner}${infoBtn}${playBtn}${pinBtn}${markBtn}</div>
                 <div class="ip-name" title="${escHTML(titleText)}">${escHTML(f.name)}</div>
-                ${dims ? `<div class="ip-meta">${dims}</div>` : ""}
+                ${dims ? `<div class="ip-meta">${dims}</div>` : duration}
                 ${stars}
             `;
       // Repaint the name with the matched characters wrapped. Done after the
@@ -2831,10 +2842,13 @@ export async function openImagePicker(
   // "lazy" load fires for the whole listing at once. The kit takes the root as
   // a required parameter for exactly this reason.
   let disposeLazyThumbs: (() => void) | null = null;
+  let disposeDurations: (() => void) | null = null;
 
   function installLazyThumbs(rootEl: HTMLElement): void {
     disposeLazyThumbs?.();
     disposeLazyThumbs = installLazyMedia(rootEl, { root: modal.bodyEl, rootMargin: "300px" });
+    disposeDurations?.();
+    disposeDurations = installDurationLabels(rootEl, { root: modal.bodyEl });
   }
 
   // Takes the file object so flat view commits the file's OWN folder. The
