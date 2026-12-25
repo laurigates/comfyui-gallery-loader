@@ -7,13 +7,9 @@ run. Ruff 0.17.4 added a SIM102 case that flagged untouched code, and every open
 PR went red for a reason outside its diff. A lint result has to change only with
 a deliberate version bump.
 
-Three places name a ruff version: the dev dependency in ``pyproject.toml``
-(resolved into ``uv.lock``), the ``ruff-pre-commit`` rev, and whatever CI runs.
-This test makes the dev dependency the single source: it must be an exact pin,
-the lock must resolve to it, the pre-commit rev must match it, and every CI ruff
-step must run it through ``uv run --locked``. Renovate groups the pyproject pin
-and the pre-commit rev (``renovate.json``) so one PR moves both; a hand-edit of
-either alone fails here.
+The dev dependency in ``pyproject.toml`` (resolved into ``uv.lock``) is the
+single source: it must be an exact pin, the lock must resolve to it, and both the
+pre-commit hooks and every CI ruff step must run it through ``uv run --locked``.
 """
 
 from __future__ import annotations
@@ -33,7 +29,6 @@ CI = REPO / ".github" / "workflows" / "ci.yml"
 PYPROJECT = REPO / "pyproject.toml"
 LOCK = REPO / "uv.lock"
 PRE_COMMIT = REPO / ".pre-commit-config.yaml"
-RUFF_PRE_COMMIT_REPO = "https://github.com/astral-sh/ruff-pre-commit"
 
 
 def _pinned_version() -> str:
@@ -68,11 +63,15 @@ def test_uv_lock_resolves_ruff_to_the_pinned_version():
     )
 
 
-def test_pre_commit_ruff_rev_matches_the_pinned_version():
+def test_pre_commit_ruff_hooks_run_the_locked_version():
     repos = yaml.safe_load(PRE_COMMIT.read_text(encoding="utf-8"))["repos"]
-    revs = [r["rev"] for r in repos if r.get("repo") == RUFF_PRE_COMMIT_REPO]
-    assert revs == [f"v{_pinned_version()}"], (
-        f"ruff-pre-commit is at {revs!r} but pyproject pins ruff {_pinned_version()}; "
+    hooks = [h for r in repos for h in r["hooks"] if h["id"].startswith("ruff")]
+    assert {h["id"] for h in hooks} == {"ruff-check", "ruff-format"}
+    unpinned = [
+        h["id"] for h in hooks if not h.get("entry", "").startswith("uv run --locked ruff ")
+    ]
+    assert not unpinned, (
+        f"these pre-commit hooks do not run the locked ruff: {unpinned!r}; "
         "the hook and CI would disagree on what passes."
     )
 
