@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.44](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.43...comfyui-gallery-loader-v0.1.44) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** update playwright monorepo to v1.66.0 ([#143](https://github.com/laurigates/comfyui-gallery-loader/issues/143)) ([b04bb3f](https://github.com/laurigates/comfyui-gallery-loader/commit/b04bb3faea3cf655eb5ace0a8d83c70d4c69ac36))
+
+## [0.1.43](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.42...comfyui-gallery-loader-v0.1.43) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** bump comfy-modal-kit to 0.15.0 and use its audio extensions ([#173](https://github.com/laurigates/comfyui-gallery-loader/issues/173)) ([03cfc39](https://github.com/laurigates/comfyui-gallery-loader/commit/03cfc39548b1be6a018c5f8d72d86f72903f5010))
+
 ## [0.1.42](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.41...comfyui-gallery-loader-v0.1.42) (2026-12-24)
 
 
