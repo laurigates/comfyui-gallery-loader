@@ -2552,7 +2552,7 @@ export async function openImagePicker(
             `;
       // A folder is matched by NAME ONLY — it carries no metadata to read. So a
       // blandly-named folder full of sensitive files is NOT caught here; it is
-      // caught in flat view, which lists the files themselves. The README says
+      // caught in flat view, which lists the files themselves. docs/safe-view.md says
       // so rather than implying folder-level coverage.
       if (
         isSensitive({ name: d.name }, svCfg) &&

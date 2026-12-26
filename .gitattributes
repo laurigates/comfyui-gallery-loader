@@ -1,3 +1,7 @@
+# Text files are stored and checked out with LF.
+* text=auto eol=lf
+*.sh text eol=lf
+
 docs/*.png binary -diff
 
 # Built frontend bundle — committed (not gitignored) so git clone / a touch-manager
@@ -6,3 +10,9 @@ docs/*.png binary -diff
 # collapse/exclude in GitHub diffs+stats, suppress the noisy minified textual diff,
 # and keep current-branch copy on merge (the bundle is regenerated, never hand-merged).
 web/dist/** linguist-generated=true -diff -merge
+
+# Generated: collapsed in diffs, left out of language stats.
+.release-please-manifest.json linguist-generated
+CHANGELOG.md linguist-generated
+bun.lock linguist-generated
+uv.lock linguist-generated

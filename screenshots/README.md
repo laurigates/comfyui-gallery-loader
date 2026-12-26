@@ -39,7 +39,7 @@ re-runs don't regenerate the corpus.
 | Component | Pin | Notes |
 |---|---|---|
 | ComfyUI | `COMFYUI_REF=v0.22.0` (Dockerfile `ARG`) | Ships `comfyui-frontend-package==1.43.18`, clearing the pack's `>=1.40` floor (Strategy-A `onPointerDown` hook). The frontend bundle is what's being screenshotted — bumping changes font rendering and is a deliberate act. |
-| Playwright | `playwright@1.49.1` (`package.json`) | Playwright bundles a specific Chromium revision; pinning the package pins the browser. Keep in sync with the base-image tag. |
+| Playwright | `playwright` in `package.json` | Playwright bundles a specific Chromium revision; pinning the package pins the browser. Keep in sync with the base-image tag. |
 | Chromium flags | `--font-render-hinting=none` | Removes a common source of cross-host rendering drift. |
 | Viewport | `1280x800` @ `deviceScaleFactor: 2` | Fixed in `capture.mjs`. |
 
@@ -124,7 +124,7 @@ dependency not in `requirements.txt` — bump `COMFYUI_REF` to a tag whose
 
 | Path | Purpose |
 |---|---|
-| `Dockerfile` | ComfyUI + CPU torch + Node 22 + Playwright + Chromium; seeds sample images at build time |
+| `Dockerfile` | ComfyUI + CPU torch + Node + Playwright + Chromium; seeds sample images at build time |
 | `entrypoint.sh` | Launches ComfyUI, waits for `/system_stats`, runs `capture.mjs`, asserts both PNGs exist |
 | `capture.mjs` | Playwright driver (single-file ESM) — loads workflow, captures inline grid + modal |
 | `seed_images.py` | PIL sample-image seeder for `input/`/`output/`/`temp/` |

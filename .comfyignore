@@ -43,6 +43,9 @@ release-please-config.json
 .release-please-manifest.json
 renovate.json
 .gitattributes
+/.vscode/
+.editorconfig
+.project-standards.yaml
 .gitignore
 justfile
 CLAUDE.md

@@ -2,7 +2,7 @@
 #
 # Single-stage build for the README screenshot generator.
 #
-# Base image: the official Playwright image, which already has Node 22,
+# Base image: the official Playwright image, which already has Node,
 # Chromium, and every Chromium runtime dep installed. On top of that we
 # install Python + clone ComfyUI + install CPU-only torch and ComfyUI's
 # requirements.
@@ -21,7 +21,7 @@ ARG COMFYUI_REF=v0.22.0
 # Pinning the Playwright image version pins the Chromium revision too,
 # which is the single largest source of cross-host font-rendering drift.
 # Keep this in sync with the playwright version in package.json.
-FROM mcr.microsoft.com/playwright:v1.49.1-noble
+FROM mcr.microsoft.com/playwright:v1.64.1-noble
 
 ARG COMFYUI_REF
 
@@ -60,9 +60,10 @@ RUN python /opt/screenshots/seed_images.py
 
 WORKDIR /opt/screenshots
 COPY screenshots/package.json /opt/screenshots/package.json
-# Chromium is pre-installed in the Playwright base image, so we only
-# need the npm dependency for the driver script itself.
-RUN npm install --omit=dev
+# The base image has the Chromium of its own Playwright version, and Renovate
+# can bump the npm package alone. `install` does nothing while the two match and
+# downloads the right browser when they do not.
+RUN npm install --omit=dev && npx --no-install playwright install chromium
 
 # The pack lives under custom_nodes/ with the canonical directory name.
 # This name is the served URL prefix (/extensions/comfyui-gallery-loader/),
