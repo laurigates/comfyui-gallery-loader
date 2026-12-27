@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.45](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.44...comfyui-gallery-loader-v0.1.45) (2026-12-26)
+
+
+### Miscellaneous
+
+* adopt the shared tooling standard ([#176](https://github.com/laurigates/comfyui-gallery-loader/issues/176)) ([a19d8d2](https://github.com/laurigates/comfyui-gallery-loader/commit/a19d8d2a70ac51502e28c86c4a121e229e2a7ffd))
+
 ## [0.1.44](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.43...comfyui-gallery-loader-v0.1.44) (2026-12-25)
 
 
