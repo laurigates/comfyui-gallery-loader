@@ -29,6 +29,7 @@
   "files": {
     "includes": [
       "src/**/*.ts",
+      "**/web/data/**/*.json",
       "**/tests/js/**/*.js",
       "**/tests/e2e/**/*.js",
       "**/tests/e2e/**/*.mjs",
