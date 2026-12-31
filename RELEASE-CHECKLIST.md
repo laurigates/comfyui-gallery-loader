@@ -22,7 +22,7 @@ registry listing resolves those URLs to a 404.
       marker comments.
 - [ ] `just assets` — rasterize to `icon.png` + `banner.png` (needs
       `rsvg-convert`), then commit both.
-- [ ] Flesh out README `## What it does` (ships as a family placeholder).
+- [ ] Say in the README intro and `## Features` what the pack does.
 - [ ] Add the screenshot pipeline + README hero: run the
       `comfyui-screenshot-pipeline` skill, then `just screenshots`.
 
