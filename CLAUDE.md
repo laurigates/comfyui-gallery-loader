@@ -787,10 +787,11 @@ After non-trivial frontend changes, verify in browser:
 
 See `RELEASE-CHECKLIST.md` for the full playbook. High level:
 
-- Semver in `pyproject.toml` — patch for backend fixes, minor for UI
-  features, major for breaking endpoint or value-format changes.
-- Push to `main` with a version bump → `Comfy-Org/publish-node-action`
-  auto-publishes to Comfy Registry.
+- release-please sets the version from the commit types: `fix` for backend
+  fixes, `feat` for UI features, `!` for breaking endpoint or value-format
+  changes. Don't edit `version` or `CHANGELOG.md` by hand.
+- Merging the release-please PR publishes the GitHub release, which triggers
+  `publish.yml` → Comfy Registry.
 
 ## Things not to do
 
