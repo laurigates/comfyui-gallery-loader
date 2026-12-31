@@ -41,6 +41,13 @@ python3 <claude-plugins>/plugins/comfyui-plugin/skills/comfyui-node-scaffold/sca
 - [ ] Publishing the GitHub release (release-please does this on merge)
       triggers `publish.yml`, which runs `bun install && bun run build` before
       `publish-node-action` so the built `web/dist/` exists at publish time →
-      Comfy Registry. A follow-up step sets the registry version changelog
-      ("Updates" section) from the release notes.
+      Comfy Registry. The same step sends the release notes as the version's
+      changelog (the "Updates" section on the registry).
 - [ ] Verify the new version appears on registry.comfy.org.
+
+To publish the current version again without a release, for example after a
+transient failure:
+
+```sh
+gh workflow run "Publish to Comfy Registry"
+```

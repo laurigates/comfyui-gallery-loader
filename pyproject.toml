@@ -70,7 +70,7 @@ PublisherId = "laurigates"
 DisplayName = "Gallery Loader"
 Icon = "https://raw.githubusercontent.com/laurigates/comfyui-gallery-loader/main/icon.png"
 Banner = "https://raw.githubusercontent.com/laurigates/comfyui-gallery-loader/main/banner.png"
-# The built frontend (web/dist/) is git-ignored — emitted by `bun run
-# build`. publish-node-action honors [tool.comfy] includes to force-add
-# otherwise-ignored paths into the published tarball. See ADR-0010.
+# The built frontend (web/dist/) is emitted by `bun run build` and committed.
+# [tool.comfy] includes makes publish-node-action ship it in the published
+# tarball either way. See ADR-0010.
 includes = ["web/dist"]
