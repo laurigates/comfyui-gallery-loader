@@ -9,10 +9,16 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint-python:
     name: Lint & format (Python)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
@@ -30,7 +36,8 @@ jobs:
 
   lint-js:
     name: Lint & format (JavaScript)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
@@ -44,6 +51,7 @@ jobs:
   typecheck-build:
     name: Typecheck & build (TypeScript)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
@@ -75,6 +83,7 @@ jobs:
   test:
     name: Tests (Python)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
@@ -90,6 +99,7 @@ jobs:
   test-js:
     name: Tests (JavaScript)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
@@ -130,6 +140,7 @@ jobs:
     # `bun run test` stays green.
     name: Tests (browser, Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - name: Set up Bun
@@ -185,7 +196,8 @@ jobs:
     # merge must not turn an unrelated PR here red (#92). The "Vendored sync" workflow is what
     # notices canonical moving and opens the PR that bumps the pin.
     name: Vendored modules match canonical
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - name: Diff vendored modules against the pinned canonical commit
@@ -193,7 +205,8 @@ jobs:
 
   security:
     name: Security scanning
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:

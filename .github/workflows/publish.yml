@@ -9,6 +9,7 @@ jobs:
   publish-node:
     name: Publish custom node to registry
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       issues: write
     steps:

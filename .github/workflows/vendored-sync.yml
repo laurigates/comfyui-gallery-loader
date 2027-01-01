@@ -35,6 +35,7 @@ jobs:
   sync:
     name: Bump the vendored-module pin
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Generate GitHub App token
         id: app-token
