@@ -15,16 +15,16 @@
     "knip": "knip"
   },
   "dependencies": {
-    "@laurigates/comfy-modal-kit": "^0.15.0"
+    "@laurigates/comfy-modal-kit": "0.15.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.15",
-    "@comfyorg/comfyui-frontend-types": "^1.60.0",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@biomejs/biome": "2.6.12",
+    "@comfyorg/comfyui-frontend-types": "1.63.0",
+    "@vitest/coverage-v8": "4.1.12",
     "@playwright/test": "1.66.0",
-    "jsdom": "^29.0.0",
-    "knip": "^6.16.1",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.7"
+    "jsdom": "29.1.1",
+    "knip": "6.59.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
   }
 }
