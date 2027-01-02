@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.46](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.45...comfyui-gallery-loader-v0.1.46) (2027-01-02)
+
+
+### Miscellaneous
+
+* **deps:** pin dependencies ([#135](https://github.com/laurigates/comfyui-gallery-loader/issues/135)) ([9f76347](https://github.com/laurigates/comfyui-gallery-loader/commit/9f76347ce28c39514d42e2b84f0236f58e5ca29f))
+
 ## [0.1.45](https://github.com/laurigates/comfyui-gallery-loader/compare/comfyui-gallery-loader-v0.1.44...comfyui-gallery-loader-v0.1.45) (2026-12-26)
 
 
