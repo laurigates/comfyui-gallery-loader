@@ -151,7 +151,7 @@ def test_registry_display_assets_present():
 
     BOTH keys are required, not "at least one". An earlier revision asserted only
     that the assets dict was non-empty, which let a pack declaring `Icon` and no
-    `Banner` pass here while `scaffold.py --verify` graded the same pack ERROR —
+    `Banner` pass here while `verify-pack.py` graded the same pack ERROR —
     two gates disagreeing about whether one pack is publish-ready. The registry
     listing renders an undeclared banner as blank, so the strict reading is the
     correct one and this test now matches the audit.
